@@ -6,6 +6,13 @@ import { fileURLToPath } from 'node:url'
 import { db, DB_PATH } from './db.js'
 import { models } from './models/index.js'
 
+// The sign-in library needs node:sqlite as it is since 22.16. Say so now, not with a strange error later.
+const [major, minor] = process.versions.node.split('.').map(Number)
+if (major < 22 || (major === 22 && minor < 16)) {
+  console.error(`Tezga needs Node.js 22.16 or newer. You have ${process.versions.node}: https://nodejs.org`)
+  process.exit(1)
+}
+
 const migrationsDir = resolve(dirname(fileURLToPath(import.meta.url)), '../migrations')
 
 db.exec(`CREATE TABLE IF NOT EXISTS schema_migrations (

@@ -1,6 +1,6 @@
 # Tezga: Data model
 
-What Tezga stores, taken from [rules-and-flows.md](rules-and-flows.md). The tables are created by [`backend/migrations/001_init.sql`](../backend/migrations/001_init.sql), and each table has a model in [`backend/src/models/`](../backend/src/models/).
+What Tezga stores, taken from [rules-and-flows.md](rules-and-flows.md). The tables are created by [`001_init.sql`](../backend/migrations/001_init.sql) and [`002_accounts.sql`](../backend/migrations/002_accounts.sql) (sign-in, and who placed an order), and each table has a model in [`backend/src/models/`](../backend/src/models/).
 
 ![Tezga data model](data-model.png)
 
@@ -17,7 +17,10 @@ Diagram source: [data-model.mmd](data-model.mmd) (Mermaid). The same model in DB
 
 | Model (table) | What it is | Links | Rules it serves |
 |---|---|---|---|
-| **User** (`users`) | Someone who logs in: owner, staff or Tezga admin | → many ShopMembers, → many Payments recorded | Roles |
+| **User** (`users`) | Someone who logs in: customer, owner, staff or Tezga admin. Has no password column | → many Sessions, Accounts, ShopMembers, Orders, Payments recorded | Roles |
+| **Session** (`sessions`) | One signed-in browser. Written by the sign-in library | User → many | Roles |
+| **Account** (`accounts`) | How a user signs in: email + password **hash** (scrypt). Written by the sign-in library | User → many | Roles |
+| **Verification** (`verifications`) | One-time codes of the sign-in library. Not used yet | | |
 | **Shop** (`shops`) | One store at `slug.tezga.shop`, with status, trial and delivery settings | → many of almost everything | 8, 10, 11, 12, 14, 16 |
 | **ShopMember** (`shop_members`) | Links a User to a Shop as `owner` (exactly one) or `staff` (max 2) | Shop ↔ User (many-to-many) | Roles |
 | **Category** (`categories`) | Product group in a shop | Shop → many Categories → many Products | |
@@ -26,10 +29,14 @@ Diagram source: [data-model.mmd](data-model.mmd) (Mermaid). The same model in DB
 | **ProductVariant** (`product_variants`) | Size/colour option. **Stock lives here.** Every product has at least one | Product → many | 2, 3 |
 | **DeliveryPrice** (`delivery_prices`) | Delivery price for one city | Shop → many | 8 |
 | **Coupon** (`coupons`) | Discount code: percent or fixed, minimum, limit, dates | Shop → many, → many Orders | 9 |
-| **CustomerPhone** (`customer_phones`) | A customer's phone as one shop knows it, with the refused-delivery count. Customers have no accounts in v1 | Shop → many, → many Orders | 6, 7 |
-| **Order** (`orders`) | A cash-on-delivery order with frozen totals and a time stamp for each status | Shop, CustomerPhone, Coupon (optional) → many OrderItems | 1, 4, 5 |
+| **CustomerPhone** (`customer_phones`) | A customer's phone as one shop knows it, with the refused-delivery count. Separate from the customer's account, because one person can use several phones | Shop → many, → many Orders | 6, 7 |
+| **Order** (`orders`) | A cash-on-delivery order with frozen totals and a time stamp for each status | Shop, User (the customer), CustomerPhone, Coupon (optional) → many OrderItems | 1, 4, 5 |
 | **OrderItem** (`order_items`) | One line of an order. Name and price are **copied**, so editing a product never changes an old order | Order, Product, Variant | 1 |
 | **Payment** (`payments`) | Subscription payment recorded by hand by the Tezga admin | Shop, User (who recorded it) | 13 |
+
+### Roles
+
+There is no role column. The back end works it out on every request: `is_tezga_admin` → **admin**; a row in `shop_members` → **owner** or **staff**; everyone else → **customer**.
 
 ### Order statuses (flow 3)
 
@@ -49,7 +56,9 @@ new ──► confirmed ──► shipped ──► completed
 - Customer phone numbers start with `+383` or `+389` (rule 6).
 - One coupon code and one delivery price per city, per shop.
 
-Rules that depend on time or counting (72-hour auto-cancel, max 3 open orders per phone, max 2 staff, 90-day deletion) are checked by the back end in later weekends.
+The back end checks the rest. Now: max 3 open orders per phone, coupon dates and limits, closed shops ([flow-1.md](flow-1.md)). In later weekends: 72-hour auto-cancel, max 2 staff, 90-day deletion.
+
+`orders.customer_id` can be empty in the database only because SQLite cannot add a required link to an existing table. The back end always fills it, from the session.
 
 ## DBML (paste into dbdiagram.io)
 
@@ -57,12 +66,50 @@ Rules that depend on time or counting (72-hour auto-cancel, max 3 open orders pe
 Table users {
   id integer [pk]
   email text [unique, not null]
-  password_hash text [not null]
+  email_verified boolean [not null, default: false]
   full_name text [not null]
   phone text
+  image text
   is_tezga_admin boolean [not null, default: false]
-  email_verified_at datetime
   created_at datetime [not null]
+  updated_at datetime
+}
+
+Table sessions {
+  id integer [pk]
+  user_id integer [not null, ref: > users.id]
+  token text [unique, not null]
+  expires_at datetime [not null]
+  ip_address text
+  user_agent text
+  created_at datetime [not null]
+  updated_at datetime [not null]
+}
+
+Table accounts {
+  id integer [pk]
+  user_id integer [not null, ref: > users.id]
+  provider_id text [not null, note: 'credential = email + password']
+  account_id text [not null]
+  password text [note: 'scrypt hash']
+  access_token text
+  refresh_token text
+  id_token text
+  access_token_expires_at datetime
+  refresh_token_expires_at datetime
+  scope text
+  created_at datetime [not null]
+  updated_at datetime [not null]
+  indexes { (provider_id, account_id) [unique] }
+}
+
+Table verifications {
+  id integer [pk]
+  identifier text [not null]
+  value text [not null]
+  expires_at datetime [not null]
+  created_at datetime [not null]
+  updated_at datetime [not null]
 }
 
 Table shops {
@@ -174,6 +221,7 @@ Table customer_phones {
 Table orders {
   id integer [pk]
   shop_id integer [not null, ref: > shops.id]
+  customer_id integer [ref: > users.id, note: 'who placed it']
   customer_phone_id integer [not null, ref: > customer_phones.id]
   coupon_id integer [ref: > coupons.id]
   number text [not null, note: 'TZ-1042']

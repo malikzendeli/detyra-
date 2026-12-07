@@ -1,28 +1,8 @@
-// Landing page. The only screen in v1 of the frame (weekend 2).
+// Landing page.
 // Copy and colours follow docs/brand-book.md; pitch and price come from docs/business.md.
-
-function StallMark({ size = 56 }) {
-  // The awning + counter mark from docs/brand/logo-light.svg
-  return (
-    <svg className="stall-mark" viewBox="0 0 64 64" width={size} height={size} aria-hidden="true">
-      <rect x="6" y="6" width="52" height="6" rx="3" fill="var(--mark-ink)" />
-      <path d="M8 10H20V26A6 6 0 0 1 8 26Z" fill="var(--terracotta)" />
-      <path d="M20 10H32V26A6 6 0 0 1 20 26Z" fill="var(--amber)" />
-      <path d="M32 10H44V26A6 6 0 0 1 32 26Z" fill="var(--terracotta)" />
-      <path d="M44 10H56V26A6 6 0 0 1 44 26Z" fill="var(--amber)" />
-      <rect x="12" y="36" width="40" height="18" rx="3" fill="var(--mark-ink)" />
-    </svg>
-  )
-}
-
-function Logo() {
-  return (
-    <span className="logo" aria-label="Tezga">
-      <StallMark />
-      <span className="wordmark">tezga</span>
-    </span>
-  )
-}
+import { Link } from 'react-router'
+import { homeOf, useAuth } from './auth.jsx'
+import { Logo, StallMark } from './Logo.jsx'
 
 // Decorative preview of a shop on a phone, with an order alert. Not a real screen.
 function PhonePreview() {
@@ -93,6 +73,7 @@ const features = [
 ]
 
 export default function App() {
+  const { user, signOut } = useAuth()
   return (
     <>
       <div className="awning" aria-hidden="true" />
@@ -100,7 +81,33 @@ export default function App() {
       <div className="page">
         <header className="top">
           <Logo />
-          <span className="badge">Së shpejti</span>
+          <div className="top-actions">
+            {/* Internal tool: shown only in development, never in the public build */}
+            {import.meta.env.DEV && (
+              <Link className="badge badge-link" to="/ai-test">
+                AI test · API key
+              </Link>
+            )}
+            {user ? (
+              <>
+                <Link className="badge badge-link" to={homeOf(user)}>
+                  {user.name}
+                </Link>
+                <button type="button" className="link-btn" onClick={() => signOut().catch(() => window.location.reload())}>
+                  Dil
+                </button>
+              </>
+            ) : (
+              <>
+                <Link className="badge badge-link" to="/kycu">
+                  Kyçu
+                </Link>
+                <Link className="badge badge-link" to="/regjistrohu">
+                  Regjistrohu
+                </Link>
+              </>
+            )}
+          </div>
         </header>
 
         <main>

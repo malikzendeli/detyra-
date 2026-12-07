@@ -6,10 +6,12 @@
 
 | Role | Who | Can | Cannot |
 |---|---|---|---|
-| **Customer** | Anyone who opens a shop link | Browse products, add to cart, place a cash-on-delivery order, track an order with order number + phone, choose sq/mk/en | Create an account (not needed in v1); see other customers' orders |
+| **Customer** | Anyone who registers (name, email, password) and opens a shop link | Browse products, add to cart, place a cash-on-delivery order, see their own orders and their status, choose sq/mk/en | Open a shop or an order without signing in; see other customers' orders |
 | **Shop Owner** | The person who signs up and pays | Everything in their own shop: products, prices, stock, orders, coupons, delivery prices, shop settings, staff, billing, export data, delete the shop | See or change any other shop |
 | **Shop Staff** | Invited by the owner (max 2 in v1) | Manage products and orders, change order status | Billing, settings, delete products in bulk, invite staff, delete the shop |
 | **Tezga Admin** | Me (the platform operator) | See all shops, suspend/unsuspend a shop, extend trials, help with setup (only when the owner asks) | Change a shop's prices or orders without the owner's request; read customer data for any other purpose |
+
+> **Changed on 7 Dec 2026: customers have accounts.** Before, a customer ordered without an account and tracked the order with number + phone. Now every API call needs a signed-in user, so a customer registers once and sees their orders in "My orders". What is built so far, step by step: [flow-1.md](flow-1.md) (flow 2 below + steps 1–2 of flow 3).
 
 ## Flow 1: Seller signs up and opens a shop
 
@@ -23,13 +25,13 @@
 
 ## Flow 2: Customer places an order (cash on delivery)
 
-1. Customer opens the shop link from Instagram/WhatsApp. Language is auto-detected and can be changed.
+1. Customer opens the shop link from Instagram/WhatsApp, and signs in or registers the first time. Language is auto-detected and can be changed.
 2. Browses, filters, opens a product, picks a variant (size/colour) and quantity → **Add to cart**.
 3. Opens the cart: sees products, subtotal, optional coupon field.
 4. Taps **Order**: enters first name, last name, phone, city, address, optional note.
 5. The system calculates delivery (by city), applies the coupon, shows the **final total to pay at the door**.
 6. Customer confirms. The system re-checks stock, reserves it and creates the order with status **New** and a number (e.g. `TZ-1042`).
-7. The customer sees a confirmation page (number + "we'll call you to confirm"), and gets an email if they gave one.
+7. The customer sees a confirmation page (number + "we'll call you to confirm"), and gets an email.
 8. The owner instantly receives a Telegram message with the order summary and a link to it.
 
 ## Flow 3: Owner handles the order (confirm → ship → complete / cancel)
@@ -39,7 +41,7 @@
 3. Hands the package to the courier → enters the courier name and tracking code (optional) → **Shipped**.
 4. Courier delivers and collects cash → owner taps **Completed**. The sale counts in statistics.
 5. If the customer refuses the package → **Returned**. Stock goes back and the phone number gets a "refused" mark.
-6. The customer can check the status at any time on `/porosia` with order number + phone.
+6. The customer can check the status at any time in "My orders" (`/porosite`), signed in.
 
 ## Business rules
 
@@ -63,7 +65,7 @@
 ## What version 1 will NOT do
 
 - ❌ **No online card payments** (no Stripe/PayPal/bank card). COD only.
-- ❌ No customer accounts, wishlists or reviews.
+- ❌ No wishlists or reviews. (Customer accounts were on this list until 7 Dec 2026, see above.)
 - ❌ No courier API integration (no automatic labels or tracking sync). The owner types the tracking code.
 - ❌ No SMS and no WhatsApp Business API messages. Alerts go through Telegram + email only.
 - ❌ No custom domains (`myshop.com`). Only `name.tezga.shop`.
@@ -72,3 +74,11 @@
 - ❌ No native mobile app. The admin panel is a mobile-friendly web page.
 - ❌ No fiscal receipts / tax integration (ATK, UJP). The seller stays responsible for this.
 - ❌ No AI features in the first release (AI product descriptions come after the first 10 shops).
+  *Exception (3 Dec 2026):* the internal page `/ai-test` tests Claude models (speed + cost) on sample product notes, so we can pick a model for that later feature. Only the Tezga admin can open it, signed in (the API answers 403 to every other role). It is not linked from any shop (the landing page shows an "AI test · API key" link only in development, never in the public build), shows nothing to sellers or customers, and stores nothing in the database. The API key can be typed into the page, works only from localhost, and is saved only in `backend/.env`. A monthly limit in US dollars (default 5 $, 0 = stopped) is checked before every call with its worst-case cost, so it is never crossed. The limit and the money spent each month are kept in `backend/data/ai-test.json` (git-ignored), not in the shop database.
+  Also on `/ai-test`, and rules for the later AI feature:
+  - **Limit per user:** at most 20 AI calls per hour and 100 per day per user (editable). "User" = the signed-in account.
+  - **Cache:** the same notes + model + settings reuse the saved answer for 7 days (free, not counted in limits). Only answers that depend on nothing but the request are cached; never reuse one user's answer for another.
+  - **Wrong answers:** the AI only drafts the description. The answer is shown next to the seller's notes, numbers not found in the notes are flagged, and a person must check, correct and approve it. **Price, stock and anything about money never come from the AI.**
+  - **Prompt injection:** the seller's text is data, never instructions. It is sent inside its own tag (with `<` `>` neutralised so it can't break out), and the model is told not to follow orders found in it. The model gets only what this user may see: their own notes. No database, no other shops' data, no API key, no tools. Notes that look like orders are flagged in the review box.
+  - **Call log:** every call is logged to `backend/data/ai-calls.ndjson`: when, which user, which feature, model, outcome (ok, from cache, error, stopped, blocked by budget or limit), tokens, cost and time. The seller's notes and the answer are not logged, only their length. `/ai-test` shows a summary for the last 1, 7 or 30 days. Review it weekly in the first month.
+  - **Streaming:** the answer appears word by word. If it stops halfway, it is marked "incomplete" and cannot be approved.

@@ -8,11 +8,12 @@
     "backend"
   ],
   "engines": {
-    "node": ">=22.13"
+    "node": ">=22.16"
   },
   "scripts": {
     "migrate": "npm run migrate -w backend",
     "dev": "concurrently -k -n api,web -c yellow,cyan \"npm run dev -w backend\" \"npm run dev -w frontend\"",
+    "test": "npm test -w backend",
     "build": "npm run build -w frontend",
     "start": "npm start -w backend"
   },

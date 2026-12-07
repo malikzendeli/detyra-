@@ -1,5 +1,8 @@
 erDiagram
+    users ||--o{ sessions : "signed in"
+    users ||--o{ accounts : "signs in with"
     users ||--o{ shop_members : "is member"
+    users |o--o{ orders : "places (customer)"
     shops ||--o{ shop_members : "has owner + staff"
     shops ||--o{ categories : has
     shops ||--o{ products : sells
@@ -21,12 +24,46 @@ erDiagram
     users {
         int id PK
         text email UK
-        text password_hash
+        bool email_verified
         text full_name
         text phone
+        text image
         bool is_tezga_admin
-        datetime email_verified_at
         datetime created_at
+        datetime updated_at
+    }
+    sessions {
+        int id PK
+        int user_id FK
+        text token UK
+        datetime expires_at
+        text ip_address
+        text user_agent
+        datetime created_at
+        datetime updated_at
+    }
+    accounts {
+        int id PK
+        int user_id FK
+        text provider_id "credential"
+        text account_id
+        text password "scrypt hash"
+        text access_token
+        text refresh_token
+        text id_token
+        datetime access_token_expires_at
+        datetime refresh_token_expires_at
+        text scope
+        datetime created_at
+        datetime updated_at
+    }
+    verifications {
+        int id PK
+        text identifier
+        text value
+        datetime expires_at
+        datetime created_at
+        datetime updated_at
     }
     shops {
         int id PK
@@ -124,6 +161,7 @@ erDiagram
     orders {
         int id PK
         int shop_id FK
+        int customer_id FK "users"
         int customer_phone_id FK
         int coupon_id FK
         text number "TZ-1042"

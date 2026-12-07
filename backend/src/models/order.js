@@ -5,6 +5,7 @@ export const Order = {
   fields: {
     id: 'integer, primary key',
     shop_id: 'Shop',
+    customer_id: 'User? (who placed it, always from the session)',
     customer_phone_id: 'CustomerPhone',
     coupon_id: 'Coupon?',
     number: 'text, e.g. TZ-1042, unique per shop',
@@ -33,6 +34,6 @@ export const Order = {
     cancelled_at: 'datetime?',
     returned_at: 'datetime?',
   },
-  belongsTo: { shop: 'Shop', customerPhone: 'CustomerPhone', coupon: 'Coupon' },
+  belongsTo: { shop: 'Shop', customer: 'User', customerPhone: 'CustomerPhone', coupon: 'Coupon' },
   hasMany: { items: 'OrderItem.order_id' },
 }
