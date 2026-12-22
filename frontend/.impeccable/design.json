@@ -1,0 +1,376 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-22T11:43:46.823Z",
+  "title": "Design System: Tezga",
+  "extensions": {
+    "colorMeta": {
+      "concrete": {
+        "role": "neutral",
+        "displayName": "Concrete",
+        "canonical": "#e7e5e0",
+        "tonalRamp": [
+          "#292823",
+          "#484338",
+          "#655e4e",
+          "#817964",
+          "#9b937e",
+          "#bcb7a9",
+          "#dedbd4",
+          "#f3f3f1"
+        ]
+      },
+      "slab": {
+        "role": "neutral",
+        "displayName": "Slab",
+        "canonical": "#f6f5f2",
+        "tonalRamp": [
+          "#2a2822",
+          "#4b4634",
+          "#696149",
+          "#887d5e",
+          "#a19777",
+          "#c0b9a5",
+          "#e0dcd2",
+          "#f4f3f1"
+        ]
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#262626",
+          "#404040",
+          "#595959",
+          "#737373",
+          "#8c8c8c",
+          "#b3b3b3",
+          "#d9d9d9",
+          "#f2f2f2"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#1c1c1a",
+        "tonalRamp": [
+          "#272725",
+          "#42423d",
+          "#5d5d56",
+          "#77776f",
+          "#919188",
+          "#b5b5b0",
+          "#dadad7",
+          "#f3f3f2"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Ink 2",
+        "canonical": "#45433e",
+        "tonalRamp": [
+          "#272725",
+          "#43413c",
+          "#5e5b54",
+          "#79756d",
+          "#928f86",
+          "#b7b4ae",
+          "#dbdad7",
+          "#f3f2f2"
+        ]
+      },
+      "ink-3": {
+        "role": "neutral",
+        "displayName": "Ink 3",
+        "canonical": "#64615b",
+        "tonalRamp": [
+          "#272725",
+          "#43413d",
+          "#5d5b55",
+          "#78756d",
+          "#928e87",
+          "#b6b4af",
+          "#dbd9d7",
+          "#f3f2f2"
+        ]
+      },
+      "brick": {
+        "role": "primary",
+        "displayName": "Brick",
+        "canonical": "#b8432a",
+        "tonalRamp": [
+          "#351d18",
+          "#682618",
+          "#913521",
+          "#bb442b",
+          "#d45e44",
+          "#e39382",
+          "#f1c9c1",
+          "#f7efed"
+        ]
+      },
+      "brick-press": {
+        "role": "primary",
+        "displayName": "Brick Press",
+        "canonical": "#9a3720",
+        "tonalRamp": [
+          "#351d17",
+          "#6a2616",
+          "#94351f",
+          "#be4427",
+          "#d85d41",
+          "#e59380",
+          "#f2c9c0",
+          "#f7efed"
+        ]
+      },
+      "amber": {
+        "role": "secondary",
+        "displayName": "Awning Amber",
+        "canonical": "#f2a541",
+        "tonalRamp": [
+          "#3a2912",
+          "#774708",
+          "#a7630b",
+          "#d7800f",
+          "#f09928",
+          "#f5bb70",
+          "#faddb7",
+          "#f9f3ec"
+        ]
+      },
+      "patina": {
+        "role": "secondary",
+        "displayName": "Patina",
+        "canonical": "#2f6b5b",
+        "tonalRamp": [
+          "#1d2f2a",
+          "#27594b",
+          "#367c69",
+          "#469f88",
+          "#60b9a1",
+          "#95d0c0",
+          "#cae8e0",
+          "#eff5f4"
+        ]
+      },
+      "logo-terracotta": {
+        "role": "brand",
+        "displayName": "Logo Terracotta",
+        "canonical": "#e4572e",
+        "tonalRamp": [
+          "#381d15",
+          "#71250f",
+          "#9e3314",
+          "#cb421a",
+          "#e55c34",
+          "#ed9278",
+          "#f6c9bb",
+          "#f8efec"
+        ]
+      },
+      "logo-amber": {
+        "role": "brand",
+        "displayName": "Logo Amber",
+        "canonical": "#f2a541",
+        "tonalRamp": [
+          "#3a2912",
+          "#774708",
+          "#a7630b",
+          "#d7800f",
+          "#f09928",
+          "#f5bb70",
+          "#faddb7",
+          "#f9f3ec"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "One page title per screen; the shop name."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section titles on slabs."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Sub-sections."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Money: line totals, order totals, the grand total."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Everything you read."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Status marks, flags, tab labels."
+      },
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "The word tezga inside the logo only."
+      }
+    },
+    "shadows": [
+      {
+        "name": "lift",
+        "value": "0 1px 2px rgb(28 28 26 / 6%), 0 10px 28px -14px rgb(28 28 26 / 22%)",
+        "purpose": "The slab in focus (.card.now), new-order rows, the hero CTA."
+      },
+      {
+        "name": "bar",
+        "value": "0 16px 32px -16px rgb(28 28 26 / 60%)",
+        "purpose": "The floating cart bar."
+      },
+      {
+        "name": "focus",
+        "value": "0 0 0 4px #fbe9cc",
+        "purpose": "Focus halo on inputs, with an ink border."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Every authored transition; all under 0.3s and off under prefers-reduced-motion."
+      },
+      {
+        "name": "press",
+        "value": "scale(0.97) 0.15s",
+        "purpose": "Buttons when pressed."
+      },
+      {
+        "name": "appear",
+        "value": "opacity + 6px rise, 0.2s",
+        "purpose": "Content replacing a skeleton."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone-tight",
+        "value": "420px"
+      },
+      {
+        "name": "two-fields",
+        "value": "520px"
+      },
+      {
+        "name": "three-cells",
+        "value": "640px"
+      },
+      {
+        "name": "top-nav",
+        "value": "760px"
+      },
+      {
+        "name": "split",
+        "value": "900px"
+      },
+      {
+        "name": "four-cells",
+        "value": "1000px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one action that moves the task forward; one per screen.",
+      "html": "<button class=\"ds-btn\">Konfirmo</button>",
+      "css": ".ds-btn { font-family: 'Onest Variable', 'Segoe UI', system-ui, sans-serif; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px; border: 0; border-radius: 12px; background: #b8432a; color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; transition: background-color .15s, transform .15s cubic-bezier(0.16,1,0.3,1); } .ds-btn:hover { background: #9a3720; } .ds-btn:focus-visible { outline: 3px solid #f2a541; outline-offset: 2px; } .ds-btn:active { transform: scale(0.97); }"
+    },
+    {
+      "name": "Ink Button",
+      "kind": "button",
+      "refersTo": "button-ink",
+      "description": "Strong secondary and repeated actions (Shto, Hape, Kopjo).",
+      "html": "<button class=\"ds-btn-ink\">Shto</button>",
+      "css": ".ds-btn-ink { font-family: 'Onest Variable', 'Segoe UI', system-ui, sans-serif; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px; border: 0; border-radius: 12px; background: #1c1c1a; color: #f6f5f2; font-size: 16px; font-weight: 600; cursor: pointer; } .ds-btn-ink:hover { background: #000; } .ds-btn-ink:focus-visible { outline: 3px solid #f2a541; outline-offset: 2px; } .ds-btn-ink:active { transform: scale(0.97); }"
+    },
+    {
+      "name": "Plain Button",
+      "kind": "button",
+      "refersTo": "button-plain",
+      "description": "Outlined alternative beside a primary (Thirre, Anulo).",
+      "html": "<button class=\"ds-btn-plain\">Thirre</button>",
+      "css": ".ds-btn-plain { font-family: 'Onest Variable', 'Segoe UI', system-ui, sans-serif; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 20px; border: 0; border-radius: 12px; background: transparent; color: #1c1c1a; box-shadow: inset 0 0 0 1.5px rgb(28 28 26 / 30%); font-size: 16px; font-weight: 600; cursor: pointer; } .ds-btn-plain:hover { background: rgb(28 28 26 / 5%); box-shadow: inset 0 0 0 1.5px #1c1c1a; } .ds-btn-plain:focus-visible { outline: 3px solid #f2a541; outline-offset: 2px; } .ds-btn-plain:active { transform: scale(0.97); }"
+    },
+    {
+      "name": "Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "A labelled white field, 48px.",
+      "html": "<label class=\"ds-field\"><span>Telefoni</span><input placeholder=\"+383 44 123 123\"></label>",
+      "css": ".ds-field { font-family: 'Onest Variable', 'Segoe UI', system-ui, sans-serif; display: grid; gap: 6px; color: #1c1c1a; font-size: 15px; font-weight: 600; } .ds-field input { font-family: 'Onest Variable', 'Segoe UI', system-ui, sans-serif; min-height: 48px; padding: 11px 14px; border: 1.5px solid rgb(28 28 26 / 30%); border-radius: 12px; background: #fff; color: #1c1c1a; font-size: 16px; font-weight: 400; } .ds-field input:hover { border-color: #64615b; } .ds-field input:focus-visible { outline: none; border-color: #1c1c1a; box-shadow: 0 0 0 4px #fbe9cc; } .ds-field input:active { border-color: #1c1c1a; }"
+    },
+    {
+      "name": "Filter Chips",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Pill filters; pressed is solid ink; counts in an amber dot.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip\" aria-pressed=\"true\">Të gjitha</button><button class=\"ds-chip\">Të reja <b>2</b></button></div>",
+      "css": ".ds-chips { display: flex; gap: 8px; } .ds-chip { font-family: 'Onest Variable', 'Segoe UI', system-ui, sans-serif; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; color: #1c1c1a; box-shadow: inset 0 0 0 1.5px rgb(28 28 26 / 30%); font-size: 15px; font-weight: 500; cursor: pointer; } .ds-chip:hover { box-shadow: inset 0 0 0 1.5px #1c1c1a; } .ds-chip:focus-visible { outline: 3px solid #f2a541; outline-offset: 2px; } .ds-chip:active { transform: scale(0.97); } .ds-chip[aria-pressed=\"true\"] { background: #1c1c1a; color: #f6f5f2; box-shadow: none; } .ds-chip b { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: #f2a541; color: #1c1c1a; font-size: 12px; line-height: 20px; }"
+    },
+    {
+      "name": "Order Row",
+      "kind": "card",
+      "refersTo": "card-now",
+      "description": "A new order: white slab with the dome row, number, customer, total and status.",
+      "html": "<a class=\"ds-order\" href=\"#\"><span class=\"ds-order-main\"><span class=\"ds-domes\" style=\"color:#b8432a\"><svg viewBox=\"0 0 16 14\" width=\"16\" height=\"14\" aria-hidden=\"true\"><path d=\"M1.75 13.25V8a6.25 6.25 0 0 1 12.5 0v5.25z\" fill=\"currentColor\"/></svg><span style=\"color:#1c1c1a\"><svg viewBox=\"0 0 16 14\" width=\"16\" height=\"14\" aria-hidden=\"true\"><path d=\"M1.75 13.25V8a6.25 6.25 0 0 1 12.5 0v5.25z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/></svg><svg viewBox=\"0 0 16 14\" width=\"16\" height=\"14\" aria-hidden=\"true\"><path d=\"M1.75 13.25V8a6.25 6.25 0 0 1 12.5 0v5.25z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/></svg><svg viewBox=\"0 0 16 14\" width=\"16\" height=\"14\" aria-hidden=\"true\"><path d=\"M1.75 13.25V8a6.25 6.25 0 0 1 12.5 0v5.25z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/></svg></span></span><span class=\"ds-order-title\"><b>TZ-1001</b> Drin Berisha · Prizren</span><small>21.12.2026, 12:55 · 1 copë</small></span><span class=\"ds-order-side\"><b>11,50 €</b><span class=\"ds-status\"><svg viewBox=\"0 0 16 14\" width=\"16\" height=\"14\" aria-hidden=\"true\"><path d=\"M1.75 13.25V8a6.25 6.25 0 0 1 12.5 0v5.25z\" fill=\"currentColor\"/></svg> E re</span></span></a>",
+      "css": ".ds-order { font-family: 'Onest Variable', 'Segoe UI', system-ui, sans-serif; display: flex; align-items: center; gap: 16px; padding: 16px 18px; border-radius: 16px; background: #fff; color: #1c1c1a; text-decoration: none; box-shadow: 0 1px 2px rgb(28 28 26 / 6%), 0 10px 28px -14px rgb(28 28 26 / 22%); transition: transform .2s cubic-bezier(0.16,1,0.3,1); } .ds-order:hover { transform: translateY(-1px); } .ds-order:focus-visible { outline: 3px solid #f2a541; outline-offset: 2px; } .ds-order:active { transform: none; } .ds-order-main { flex: 1; display: grid; gap: 4px; } .ds-domes { display: flex; gap: 3px; } .ds-domes > span { display: flex; gap: 3px; } .ds-order-title b { font-family: 'Geologica Variable', 'Segoe UI', system-ui, sans-serif; font-weight: 800; font-size: 17px; letter-spacing: -0.02em; margin-right: 4px; } .ds-order small { color: #64615b; font-size: 13px; } .ds-order-side { display: grid; justify-items: end; gap: 8px; } .ds-order-side > b { font-family: 'Geologica Variable', 'Segoe UI', system-ui, sans-serif; font-weight: 800; font-size: 22px; letter-spacing: -0.03em; } .ds-status { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 8px; border-radius: 999px; background: #f2a541; font-size: 13px; font-weight: 600; } .ds-status svg { width: 12px; height: 11px; }"
+    },
+    {
+      "name": "Seller Tab Bar",
+      "kind": "nav",
+      "refersTo": "tab-bar",
+      "description": "The 64px ink bottom bar on a phone, amber tick over the open tab.",
+      "html": "<nav class=\"ds-tabs\"><a href=\"#\" class=\"on\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3 4 7.5v9L12 21l8-4.5v-9z M4 7.5 12 12l8-4.5 M12 12v9\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linejoin=\"round\"/></svg>Porositë</a><a href=\"#\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linejoin=\"round\"/></svg>Produktet</a></nav>",
+      "css": ".ds-tabs { font-family: 'Onest Variable', 'Segoe UI', system-ui, sans-serif; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; height: 64px; background: #1c1c1a; } .ds-tabs a { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; color: #b9b5ad; font-size: 12px; font-weight: 500; text-decoration: none; } .ds-tabs a:hover { color: #f6f5f2; } .ds-tabs a:focus-visible { outline: 3px solid #f2a541; outline-offset: -3px; } .ds-tabs a:active { color: #f6f5f2; } .ds-tabs a.on { color: #f6f5f2; } .ds-tabs a.on::before { content: ''; position: absolute; top: 0; left: 30%; right: 30%; height: 3px; border-radius: 0 0 3px 3px; background: #f2a541; } .ds-tabs svg { width: 22px; height: 22px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Concrete and dome",
+    "overview": "Tezga's screens take their world from the modernist buildings of Prishtina and Skopje, the National Library of Kosovo and the Skopje Post Office, made light and current. A calm grey concrete ground carries one slab per thing; an ink shell (top bar, and on a phone the seller's bottom tab bar) frames the work; and one brick-red button marks the single thing to do next. The dome, the library's signature shape, is the one form that repeats at every size: an order's progress, the steps of a task, the status mark, the empty state and the loading shape.\n\nThe look rejects what the old Tezga was (dark navy, heavy, template-like, a shop that did not read as a shop) and the category default (white SaaS cards, a blue or purple accent, a cloud of coloured status pills). It is light only: sellers and customers use it on a phone, in a shop or at home, by day and in the evening.",
+    "keyCharacteristics": [
+      "Light concrete ground, slabs on it, white only for what needs action now.",
+      "One brick primary action per screen; ink for every other strong control.",
+      "The dome as progress, status, step, empty and loading.",
+      "Geologica set tight and heavy for headings and money; Onest for everything you read.",
+      "Products as whole cells on hairlines, edge to edge on a phone."
+    ],
+    "rules": [
+      {
+        "name": "The One Brick Rule",
+        "body": "A screen has one brick button. Repeated actions (Shto on every product, Ndrysho on every row) are ink or outlined; brick goes to the step that moves the task forward.",
+        "section": "colors"
+      },
+      {
+        "name": "The White Means Now Rule",
+        "body": "White is not a background colour; it is a signal. Only the slab that needs action (the new order, the form to fill, the sign-in form) is white and lifted.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "**Do** give each screen exactly one brick (#b8432a) button, the step that moves the task on.",
+      "**Do** keep white (#ffffff) for the one slab that needs action now and for inputs.",
+      "**Do** show order progress with the four domes, and use the dome for steps, empty states and skeletons.",
+      "**Do** set money in Geologica 800 with tight tracking, and keep secondary text in Ink 2 (#45433e) or Ink 3 (#64615b), never lighter.",
+      "**Do** keep controls at least 48px high (40px for small and chips) with 12px corners.",
+      "**Do** keep motion under 0.3s, on `cubic-bezier(0.16, 1, 0.3, 1)`, and off under `prefers-reduced-motion`."
+    ],
+    "donts": [
+      "**Don't** add a dark mode, a navy shell, or a second accent colour.",
+      "**Don't** colour status with a rainbow of pills; status is the dome plus the six marks above.",
+      "**Don't** put Logo Terracotta (#e4572e) anywhere outside the logo.",
+      "**Don't** use emoji or text characters (✓, →, −, +, 📷) as icons; use `src/icons.jsx`.",
+      "**Don't** put a small label or kicker above a heading, or a coloured stripe down the side of a card.",
+      "**Don't** use amber (#f2a541) for text or for anything that is not \"new\"."
+    ]
+  }
+}

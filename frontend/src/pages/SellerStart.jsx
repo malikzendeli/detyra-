@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { api, post } from '../api.js'
 import { useAuth } from '../auth.jsx'
+import { Icon } from '../icons.jsx'
 import { Field, Notice, Page, PageSkeleton, Steps } from '../ui.jsx'
 
 const STEPS = ['Llogaria', 'Dyqani', 'Hapat']
@@ -21,10 +22,35 @@ export default function SellerStart() {
     )
   }
   return (
-    <Page title="Hap dyqanin">
+    <Page title="Hap dyqanin" sub="14 ditë falas, pa kartelë. Klientët paguajnë te dera, me para në dorë.">
       <Steps at={user ? 2 : 1} names={STEPS} label="Hapat e hapjes së dyqanit" />
-      <p className="lead">14 ditë falas, pa kartelë. Pagesa nga klientët bëhet te dera, me para në dorë.</p>
-      {user ? <ShopForm /> : <AccountForm />}
+      <div className="start">
+        {user ? <ShopForm /> : <AccountForm />}
+        <aside className="start-why" aria-label="Çfarë merr">
+          <h2>Çfarë merr</h2>
+          <ul>
+            <li>
+              <Icon name="globe" />
+              <span>
+                <strong>Faqen tënde</strong> me adresën emri.tezga.shop, në shqip, maqedonisht dhe anglisht.
+              </span>
+            </li>
+            <li>
+              <Icon name="cash" />
+              <span>
+                <strong>Pagesë në dorëzim</strong> me çmim dërgese për çdo qytet.
+              </span>
+            </li>
+            <li>
+              <Icon name="bell" />
+              <span>
+                <strong>Çdo porosi në telefon</strong>, me email dhe në Telegram.
+              </span>
+            </li>
+          </ul>
+          <p className="field-hint">15 € në muaj pas provës. Pa komision për porosi.</p>
+        </aside>
+      </div>
     </Page>
   )
 }
@@ -67,7 +93,7 @@ function AccountForm() {
   })
 
   return (
-    <form className="card narrow appear" onSubmit={submit} noValidate>
+    <form className="card now start-form appear" onSubmit={submit} noValidate>
       {problem && <Notice>{problem}</Notice>}
       <Field label="Emri dhe mbiemri" autoComplete="name" maxLength={80} {...field('name')} />
       <Field label="Email" type="email" autoComplete="email" hint="Këtu të vjen konfirmimi dhe çdo porosi e re." {...field('email')} />
@@ -157,7 +183,7 @@ function ShopForm() {
   }
 
   return (
-    <form className="card narrow appear" onSubmit={submit} noValidate>
+    <form className="card now start-form appear" onSubmit={submit} noValidate>
       {problem && <Notice>{problem}</Notice>}
       <Field
         label="Emri i dyqanit"
@@ -176,7 +202,7 @@ function ShopForm() {
         spellCheck={false}
         value={form.slug}
         error={errors.slug ?? (shown && !shown.available ? shown.reason : undefined)}
-        hint={form.slug ? `${form.slug}.tezga.shop${shown?.available ? ': e lirë ✓' : ''}` : 'Shkronja, numra dhe vizë (-).'}
+        hint={form.slug ? `${form.slug}.tezga.shop${shown?.available ? ': e lirë' : ''}` : 'Shkronja, numra dhe vizë (-).'}
         onChange={(e) => change('slug', e.target.value)}
       />
       <fieldset className="field choice">

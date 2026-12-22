@@ -92,9 +92,12 @@ export default function SignIn({ isNew = false }) {
   })
 
   return (
-    <Page title={isNew ? 'Hap llogari' : 'Kyçu'}>
+    <Page
+      title={isNew ? 'Hap llogari' : 'Mirë se u ktheve'}
+      sub={isNew ? 'Të duhet vetëm një email dhe një fjalëkalim.' : 'Kyçu me email-in dhe fjalëkalimin tënd.'}
+    >
       <div className="signin">
-        <form className="card narrow" onSubmit={submit} noValidate>
+        <form className="card appear" onSubmit={submit} noValidate>
           {next && !problem && <Notice kind="info">Kyçu ose regjistrohu, pastaj kthehesh aty ku ishe.</Notice>}
           {problem && <Notice>{problem}</Notice>}
           {isNew && <Field label="Emri dhe mbiemri" autoComplete="name" maxLength={80} {...field('name')} />}
@@ -117,7 +120,7 @@ export default function SignIn({ isNew = false }) {
         </form>
 
         {!isNew && import.meta.env.DEV && (
-          <section className="card narrow test-logins" aria-labelledby="test-logins">
+          <section className="card test-logins" aria-labelledby="test-logins">
             <h2 id="test-logins">Llogaritë e provës</h2>
             <p className="field-hint">
               Shtyp një rol dhe kyçesh direkt. Fjalëkalimi i të gjithave: <strong>{TEST_PASSWORD}</strong>

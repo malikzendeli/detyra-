@@ -4,7 +4,7 @@ An online shop in Albanian, Macedonian and English for small sellers in Kosovo a
 
 ## Rule #1
 
-**Read `docs/` before you change anything.** `docs/rules-and-flows.md` is the source of truth for behaviour, `docs/flow-1.md`, `docs/flow-2.md` and `docs/flow-3.md` for the flows that are built, `docs/integrations.md` for mail, AI, Telegram and their keys, `docs/brand-book.md` for colours, fonts and tone, and `docs/data-model.md` for the database. If code and docs disagree, fix one of them on purpose and say which.
+**Read `docs/` before you change anything.** `docs/rules-and-flows.md` is the source of truth for behaviour, `docs/flow-1.md`, `docs/flow-2.md` and `docs/flow-3.md` for the flows that are built, `docs/integrations.md` for mail, AI, Telegram and their keys, `docs/brand-book.md` for colours, fonts and tone (`frontend/DESIGN.md` for how the screens use them), and `docs/data-model.md` for the database. If code and docs disagree, fix one of them on purpose and say which.
 
 ## Stack
 
@@ -19,15 +19,20 @@ An online shop in Albanian, Macedonian and English for small sellers in Kosovo a
 ```
 package.json            npm workspaces + scripts that run both apps
 frontend/               React + Vite
+  DESIGN.md PRODUCT.md  the design system ("Concrete and dome") and who the screens are for
+  .impeccable/          the redesign brief and design.json (sketches and screenshots stay local)
   src/main.jsx          routes, and which role opens which page
   src/App.jsx           landing page
   src/pages/            one file per screen of flows 1–3, each loaded only when opened (React.lazy)
   src/auth.jsx Only.jsx who is signed in; guard per role
   src/api.js hooks.js   calls to the API, cart, price quote
-  src/ui.jsx flow.css   shared pieces (skeletons, error, empty, field, timeline, tabs) and their styles
+  src/ui.jsx            shared pieces: shell, seller tab bar, domes, steps, order row, skeletons, error, empty, field, timeline
+  src/flow.css          the styles of the screens of flows 1–3
+  src/icons.jsx         the app's line icons (no emoji or text glyphs as icons)
   src/image.js          shrinks a photo in the browser before upload
   src/AiTest.jsx        /ai-test: internal model speed + cost test (not a shop feature)
-  src/index.css         brand tokens (colours, fonts)
+  src/index.css         design tokens (colours, fonts, radii), the shell, buttons, fields, the landing page
+  src/lab.css           styles of /ai-test only
 backend/
   src/server.js         starts the API on :3001
   src/app.js            Express app; the table of endpoints with their roles

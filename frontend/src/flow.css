@@ -1,1504 +1,1410 @@
-/* Screens of flow 1. Plain on purpose; colours and fonts are the brand tokens from index.css. */
-.flow {
-  max-width: 980px;
-}
+/* The screens of flows 1–3. Tokens, shell and shared pieces are in index.css. */
 
-.flow h1 {
-  font-size: 34px;
-  line-height: 1.15;
-  margin: 28px 0 12px;
-}
-
-.flow h2 {
-  font-size: 20px;
-  margin: 0 0 8px;
-}
-
-.flow p {
-  margin: 0 0 14px;
-}
-
-.flow a:not(.btn, .card, .flow-logo, .cart-bar) {
-  color: inherit;
-  text-decoration-color: var(--terracotta);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 4px;
-}
-
-.flow :focus-visible {
-  outline: 3px solid var(--amber);
-  outline-offset: 2px;
-}
-
-.flow small {
-  display: block;
-  color: var(--muted);
-  font-size: 15px;
-}
-
-.lead {
-  color: var(--muted);
-}
-
-/* Header */
-.flow-top,
-.flow-nav,
-.bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 18px;
-}
-
-.flow-top,
-.bar {
-  justify-content: space-between;
-}
-
-.bar {
-  margin-bottom: 18px;
-}
-
-.bar .lead {
+.shell-error {
   margin: 0;
-}
-
-.flow-logo {
-  color: inherit;
-  text-decoration: none;
-}
-
-.flow-logo .wordmark {
-  font-size: 28px;
-}
-
-.flow-nav {
-  font-size: 16px;
-}
-
-.flow-nav a.active {
-  font-weight: 600;
-}
-
-.pill,
-.status {
-  display: inline-block;
-  font-size: 13px;
-  font-weight: 600;
-  padding: 2px 10px;
-  border-radius: 999px;
-  border: 1.5px solid var(--card-border);
-  white-space: nowrap;
-}
-
-.status-new {
-  background: var(--amber);
-  border-color: var(--amber);
-  color: var(--ink);
-}
-
-.status-confirmed {
-  background: var(--ink);
-  border-color: var(--amber);
-  color: var(--cream);
-}
-
-/* Cards and layout */
-.card {
-  background: var(--card);
-  border: 1px solid var(--card-border);
-  border-radius: 16px;
-  padding: 20px;
-}
-
-.card > :last-child {
-  margin-bottom: 0;
-}
-
-.narrow {
-  max-width: 440px;
-}
-
-.split {
-  display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  align-items: start;
-  gap: 18px;
-}
-
-.two {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-}
-
-/* Buttons. White on terracotta only for large bold labels, so small buttons use Night Ink. */
-.btn {
-  display: inline-block;
-  font: 700 20px/1.2 var(--font-heading);
+  padding: 8px var(--gutter);
+  background: var(--brick);
   color: #fff;
-  background: var(--terracotta);
-  border: 2px solid var(--terracotta);
-  border-radius: 12px;
-  padding: 13px 26px;
-  text-decoration: none;
+  font-size: 14px;
   text-align: center;
-  cursor: pointer;
 }
 
-/* Night Ink on terracotta is 4.25:1, so the label must be large text (bold, 18.7 px or more) to pass WCAG AA. */
-.btn.small {
-  font-size: 19px;
+.page-head h1 .hot {
+  color: var(--brick);
+}
+
+.page-head .sub a {
+  font-weight: 500;
+}
+
+/* ---------- Order lists (panel and customer) ---------- */
+
+.order-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.order-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 18px;
   color: var(--ink);
-  padding: 8px 16px;
+  text-decoration: none;
+  transition: box-shadow 0.2s var(--ease), border-color 0.2s, transform 0.2s var(--ease);
 }
 
-.btn.plain {
-  color: var(--text);
-  background: transparent;
+.order-row:hover {
+  color: var(--ink);
+  border-color: var(--line-strong);
+  box-shadow: var(--lift);
 }
 
-.btn:disabled {
-  opacity: 0.55;
-  cursor: default;
+.order-row.now:hover {
+  transform: translateY(-1px);
 }
 
-.link-btn {
-  font: inherit;
-  color: inherit;
-  background: none;
-  border: 0;
-  padding: 4px;
-  text-decoration: underline;
-  text-decoration-color: var(--terracotta);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 4px;
-  cursor: pointer;
+.order-main {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
 }
 
-/* Forms */
-.field {
-  margin-bottom: 14px;
-}
-
-.field label {
-  display: block;
-  font-size: 15px;
-  font-weight: 600;
+.order-main .domes {
   margin-bottom: 4px;
 }
 
-.field input,
-.field select,
-.field textarea {
-  width: 100%;
-  font: inherit;
-  font-size: 17px;
-  color: var(--text);
-  background: var(--bg);
-  border: 1.5px solid var(--card-border);
-  border-radius: 10px;
-  padding: 10px 12px;
-}
-
-.field input,
-.field select {
-  height: 48px;
-}
-
-.field [aria-invalid='true'] {
-  border-color: var(--terracotta);
-}
-
-.flow .field-error,
-.flow .field-hint {
-  font-size: 15px;
-  line-height: 1.4;
-  margin: 5px 0 0;
-}
-
-main .card > .field-hint:not(:last-child) {
-  margin-bottom: 14px;
-}
-
-.field-error {
-  font-weight: 600;
-}
-
-.field-error::before {
-  content: '! ';
-  color: var(--terracotta);
-}
-
-.field-hint {
-  color: var(--muted);
-}
-
-.flow .after-form {
-  margin-top: 16px;
-}
-
-/* Messages */
-.notice {
-  border-left: 5px solid var(--amber);
-  background: var(--bg);
-  border-radius: 8px;
-  padding: 12px 14px;
-  margin: 14px 0;
-  font-size: 16px;
-}
-
-.card > .notice:first-child {
-  margin-top: 0;
-}
-
-.notice.bad {
-  border-left-color: var(--terracotta);
-}
-
-.flow .notice p:last-child {
-  margin: 0;
-}
-
-main > .notice {
-  background: var(--card);
-}
-
-.loading {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 20px 0;
-  color: var(--muted);
-}
-
-.spinner {
-  width: 20px;
-  height: 20px;
-  border: 3px solid var(--card-border);
-  border-top-color: var(--terracotta);
-  border-radius: 50%;
-  animation: spin 0.9s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(1turn);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .spinner {
-    animation: none;
-  }
-}
-
-.empty {
-  border: 2px dashed var(--amber);
-  border-radius: 16px;
-  padding: 28px 20px;
-  text-align: center;
-}
-
-.flow .empty > :last-child {
-  margin-bottom: 0;
-}
-
-.open-shop {
-  margin-top: 22px;
-}
-
-/* Sign-in: the form and, in development, the test accounts next to it (below it on a phone) */
-.signin {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 440px));
-  align-items: start;
-  gap: 18px;
-}
-
-.test-logins ul {
-  display: grid;
-  gap: 8px;
-  list-style: none;
-  margin: 0 0 12px;
-  padding: 0;
-}
-
-.test-logins button {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  font: inherit;
+.order-title {
   font-size: 16px;
   line-height: 1.35;
-  color: inherit;
-  text-align: left;
-  background: var(--bg);
-  border: 1.5px solid var(--card-border);
-  border-radius: 12px;
-  padding: 10px 12px;
-  cursor: pointer;
+  overflow-wrap: anywhere;
 }
 
-.test-logins button:hover:not(:disabled) {
-  border-color: var(--terracotta);
+.order-title b {
+  font: 800 17px/1.2 var(--font-display);
+  letter-spacing: -0.02em;
+  margin-right: 4px;
 }
 
-.test-logins button:disabled {
-  opacity: 0.55;
-  cursor: default;
+.order-title .who {
+  color: var(--ink-2);
 }
 
-.test-logins .pill {
-  min-width: 82px;
-  text-align: center;
+.order-main small {
+  color: var(--ink-3);
+  font-size: 13px;
 }
 
-.flow .test-logins small {
-  font-size: 14px;
-}
-
-/* Where the customer is while ordering */
-.steps {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+.order-side {
+  display: grid;
+  justify-items: end;
   gap: 8px;
-  list-style: none;
-  margin: -2px 0 18px;
-  padding: 0;
-  font-size: 15px;
-  color: var(--muted);
+  flex: none;
 }
 
-.steps li {
+.order-total {
+  font: 800 22px/1 var(--font-display);
+  letter-spacing: -0.03em;
+}
+
+/* ---------- Skeleton shapes ---------- */
+
+.sk-row {
   display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.steps li + li::before {
-  content: '';
-  width: 22px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--card-border);
-}
-
-.step-no {
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  border: 1.5px solid var(--card-border);
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.steps .done,
-.steps [aria-current='step'] {
-  color: var(--text);
-}
-
-.steps [aria-current='step'] {
-  font-weight: 600;
-}
-
-/* Small text on terracotta is Night Ink (brand book). */
-.steps [aria-current='step'] .step-no {
-  background: var(--terracotta);
-  border-color: var(--terracotta);
-  color: var(--ink);
-}
-
-.steps .done .step-no {
-  background: var(--amber);
-  border-color: var(--amber);
-  color: var(--ink);
-}
-
-/* Shop */
-.perks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  list-style: none;
-  margin: 0 0 18px;
-  padding: 0;
-}
-
-.perks li {
-  font-size: 15px;
-  font-weight: 600;
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: var(--card);
-  border: 1.5px solid var(--card-border);
-}
-
-.perks li::before {
-  content: '✓ ';
-  color: var(--terracotta);
-}
-
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.chips button {
-  font: inherit;
-  font-size: 15px;
-  color: inherit;
-  background: none;
-  border: 1.5px solid var(--card-border);
-  border-radius: 999px;
-  padding: 6px 14px;
-  cursor: pointer;
-}
-
-.chips [aria-pressed='true'] {
-  border-color: var(--terracotta);
-  font-weight: 600;
-}
-
-.goods {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
-  gap: 18px;
-}
-
-.good-img {
-  display: grid;
-  place-items: center;
-  height: 110px;
-  border-radius: 12px;
-  margin-bottom: 14px;
-  font: 700 46px/1 var(--font-heading);
-  color: var(--cream);
-}
-
-.good p {
-  margin-bottom: 8px;
-  font-size: 16px;
-}
-
-.flow .price {
-  font-size: 22px;
-  font-weight: 600;
-}
-
-.flow .price-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 4px 12px;
-  margin-bottom: 12px;
-}
-
-.good-pick {
-  display: grid;
-  grid-template-columns: 1fr 84px;
-  gap: 10px;
-}
-
-.good-pick .field {
-  margin-bottom: 12px;
-}
-
-.good .add {
-  width: 100%;
-}
-
-.good .notice {
-  margin-bottom: 0;
-}
-
-.stock {
-  color: var(--muted);
-  font-size: 15px;
-}
-
-/* On a phone: the cart follows you down the list. */
-.cart-bar {
-  display: none;
-}
-
-.sold-out {
-  font-weight: 600;
-  padding: 8px 0;
-}
-
-/* Cart and orders */
-.cart-lines,
-.lines,
-.order-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-/* Name and line total on top, quantity and "Hiqe" below. */
-.cart-lines li {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  grid-template-areas:
-    'name total'
-    'qty remove';
-  align-items: center;
-  gap: 10px 14px;
-  padding: 14px 0;
-  border-bottom: 1px solid var(--card-border);
-}
-
-.cart-lines li > div:first-child {
-  grid-area: name;
-}
-
-.cart-lines .line-total {
-  grid-area: total;
-  align-self: start;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.cart-lines .stepper {
-  grid-area: qty;
-}
-
-.cart-lines .link-btn {
-  grid-area: remove;
-  justify-self: end;
-  font-size: 16px;
-}
-
-.cart-lines li:last-child {
-  border: 0;
-}
-
-.stepper {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.stepper button {
-  width: 40px;
-  height: 40px;
-  font: inherit;
-  color: inherit;
-  background: none;
-  border: 1.5px solid var(--terracotta);
-  border-radius: 10px;
-  cursor: pointer;
-}
-
-.stepper button:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-
-.coupon {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: start;
-  gap: 10px;
-}
-
-.coupon .btn {
-  margin-top: 27px;
-}
-
-.coupon-on {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.lines li,
-.totals div {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 5px 0;
-}
-
-.lines small {
-  display: inline;
-}
-
-.lines span:last-child,
-.totals dd {
-  white-space: nowrap;
-}
-
-.totals {
-  margin: 12px 0 18px;
-  padding-top: 10px;
-  border-top: 1px solid var(--card-border);
-}
-
-.totals dd {
-  margin: 0;
-}
-
-.totals .grand {
-  font-size: 22px;
-  font-weight: 600;
-}
-
-.order-list li {
-  margin-bottom: 12px;
-}
-
-.order-list .card {
-  display: flex;
-  justify-content: space-between;
   align-items: center;
   gap: 16px;
-  color: inherit;
-  text-decoration: none;
 }
 
-.order-list .card:hover {
-  border-color: var(--terracotta);
+.sk-row-main {
+  flex: 1;
+  display: grid;
+  gap: 8px;
 }
 
-.order-right {
+.sk-domes {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 6px 12px;
-  font-weight: 600;
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-@media (max-width: 720px) {
-  .split {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  /* The shop owner on a phone needs the customer and the buttons first. */
-  .first-on-phone {
-    order: -1;
-  }
-
-  .cart-top {
-    display: none;
-  }
-
-  .cart-bar {
-    position: sticky;
-    bottom: 12px;
-    z-index: 5;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    margin-top: 18px;
-    padding: 14px 18px;
-    border-radius: 14px;
-    background: var(--terracotta);
-    color: var(--ink);
-    font-size: 16px;
-    font-weight: 600;
-    text-decoration: none;
-    box-shadow: var(--shadow);
-  }
-}
-
-@media (max-width: 560px) {
-  .flow h1 {
-    font-size: 28px;
-    margin-top: 20px;
-  }
-
-  /* One header row: the role stays, the full name and long labels go. */
-  .flow-nav .long {
-    display: none;
-  }
-
-  .flow-logo .wordmark {
-    font-size: 24px;
-  }
-
-  .flow-nav {
-    gap: 8px 14px;
-    font-size: 15px;
-  }
-
-  .goods {
-    gap: 12px;
-  }
-
-  .good {
-    padding: 16px;
-  }
-
-  /* A small square picture next to the name instead of a wide one above it. */
-  .good-head {
-    display: grid;
-    grid-template-columns: 76px minmax(0, 1fr);
-    gap: 14px;
-    align-items: start;
-  }
-
-  .good-img {
-    height: 76px;
-    margin: 0;
-    font-size: 32px;
-  }
-
-  .good h2 {
-    font-size: 18px;
-    margin-bottom: 2px;
-  }
-
-  .good p {
-    font-size: 15px;
-  }
-
-  .flow .good .price {
-    font-size: 20px;
-  }
-
-  .card > .btn,
-  .actions .btn {
-    flex: 1;
-    width: 100%;
-  }
-}
-
-@media (max-width: 420px) {
-  .two {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-  }
-}
-
-/* ---------- Flows 2 and 3 ---------- */
-
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
-}
-
-/* More statuses (flow 2). Colour is never the only sign: the word is always there. */
-.status-shipped {
-  border-color: var(--amber);
-  color: var(--text);
-}
-
-.status-completed {
-  border-color: currentColor;
-  color: var(--text);
-}
-
-.status-completed::before {
-  content: '✓ ';
-}
-
-.status-cancelled {
-  border-style: dashed;
-  color: var(--muted);
-}
-
-.status-returned {
-  border-color: var(--terracotta);
-  color: var(--text);
-}
-
-.notice.ok {
-  border-left-color: var(--text);
-}
-
-.order-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 10px;
-}
-
-.flow .next {
-  font-weight: 600;
-}
-
-/* Small forms that open inside a card: cancel, ship, returned */
-.step-form {
-  margin-top: 16px;
-  padding-top: 16px;
-  border-top: 1px solid var(--card-border);
-}
-
-.step-form h3 {
-  font: 700 18px/1.2 var(--font-heading);
-  margin: 0 0 12px;
-}
-
-.step-form textarea {
-  resize: vertical;
-}
-
-/* When each step happened */
-.timeline {
-  list-style: none;
-  margin: 0 0 14px;
-  padding: 0;
-  font-size: 16px;
-}
-
-.timeline li {
-  position: relative;
-  padding: 0 0 10px 22px;
-}
-
-.timeline li::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 7px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--amber);
-}
-
-.timeline li:not(:last-child)::after {
-  content: '';
-  position: absolute;
-  left: 4px;
-  top: 19px;
-  bottom: -2px;
-  width: 2px;
-  background: var(--card-border);
-}
-
-.timeline li.stop::before {
-  background: var(--terracotta);
-}
-
-.timeline span {
-  font-weight: 600;
-}
-
-.timeline time {
-  color: var(--muted);
-}
-
-/* Loading skeletons: the shape of what is coming. They appear only if loading takes a moment. */
-.skeleton {
-  animation: appear 0.2s 0.15s ease-out both;
-}
-
-.sk {
-  display: block;
-  max-width: 100%;
-  border-radius: 8px;
-  background: var(--card-border);
-  animation: pulse 1.4s ease-in-out infinite;
+  gap: 3px;
+  align-items: flex-end;
 }
 
 .sk-card {
   display: grid;
-  gap: 12px;
-}
-
-.sk-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 18px;
-}
-
-.order-list .sk-row > span {
-  display: grid;
-  flex: 1;
-  gap: 8px;
+  gap: 14px;
 }
 
 .sk-field {
   display: grid;
-  gap: 6px;
+  gap: 8px;
 }
 
 .sk-totals {
   display: grid;
   gap: 12px;
-  padding: 12px 0 14px;
+  padding: 8px 0 16px;
 }
 
-.page > main > .sk {
-  margin: 28px 0 18px;
-}
-
-@keyframes pulse {
-  50% {
-    opacity: 0.45;
-  }
-}
-
-/* Things that arrive fade in quickly */
-.appear {
-  animation: appear 0.22s ease-out both;
-}
-
-@keyframes appear {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-}
-
-.btn {
-  transition: background-color 0.15s ease-out, transform 0.1s ease-out;
-}
-
-.btn:active:not(:disabled) {
-  transform: scale(0.98);
-}
-
-/* Seller: the pages of one shop */
-.tabs {
+.sk-shop-head {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0 0 18px;
-}
-
-.flow .tabs a {
-  padding: 7px 14px;
-  border: 1.5px solid var(--card-border);
-  border-radius: 999px;
-  font-size: 15px;
-  text-decoration: none;
-}
-
-.flow .tabs a.active {
-  border-color: var(--terracotta);
-  font-weight: 600;
-}
-
-.shop-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 12px;
-  list-style: none;
-  margin: 0 0 18px;
-  padding: 0;
-}
-
-.shop-cards .card {
-  display: grid;
-  gap: 2px;
-}
-
-.shop-cards .actions {
-  gap: 4px 16px;
-  margin-top: 8px;
-  font-size: 16px;
-}
-
-.flow .sales {
-  font-size: 17px;
-}
-
-.sales strong {
-  margin-right: 14px;
-  white-space: nowrap;
-}
-
-.flow .sales small {
-  display: inline;
-}
-
-.filters {
-  margin-bottom: 18px;
-}
-
-.filters .count {
-  display: inline-block;
-  min-width: 22px;
-  margin-left: 6px;
-  padding: 0 6px;
-  border-radius: 999px;
-  background: var(--amber);
-  color: var(--ink);
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 20px;
-  text-align: center;
-}
-
-/* Shop setup wizard: the steps are buttons */
-.wizard button {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font: inherit;
-  color: inherit;
-  background: none;
-  border: 0;
-  padding: 4px 0;
-  cursor: pointer;
-}
-
-.wizard button:hover {
-  color: var(--text);
-}
-
-.narrow-wide {
-  max-width: 640px;
-}
-
-.photo-pick {
-  display: grid;
-  grid-template-columns: 96px minmax(0, 1fr);
   align-items: center;
   gap: 16px;
-  margin-bottom: 18px;
-}
-
-.photo-pick .field {
-  margin: 0;
-}
-
-.photo-preview {
-  display: grid;
-  place-items: center;
-  width: 96px;
-  height: 96px;
-  overflow: hidden;
-  border: 1.5px dashed var(--card-border);
-  border-radius: 14px;
-  background: var(--bg);
-  font: 700 36px/1 var(--font-heading);
-}
-
-.photo-preview.round {
-  border-radius: 50%;
-}
-
-.photo-preview img,
-.thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.field input[type='file'] {
-  height: auto;
-  padding: 9px;
-  font-size: 15px;
-}
-
-.city-rows {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.city-rows li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 120px auto;
-  align-items: end;
-  gap: 0 12px;
-}
-
-.city-rows .link-btn {
   margin-bottom: 24px;
 }
 
-/* The labels are read on every row, but shown only above the first one. */
-.city-rows li + li label {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.city-rows li + li .field {
-  margin-bottom: 10px;
-}
-
-.city-rows li + li .link-btn {
-  margin-bottom: 20px;
-}
-
-.how {
-  margin: 0 0 14px;
-  padding-left: 22px;
-}
-
-.how li {
-  margin-bottom: 12px;
-}
-
-.checklist {
-  list-style: none;
-  margin: 0 0 18px;
-  padding: 0;
-}
-
-.checklist li {
-  padding: 9px 0;
-  border-bottom: 1px solid var(--card-border);
-}
-
-.checklist .done {
-  color: var(--muted);
-}
-
-.checklist .needed {
-  font-weight: 600;
-}
-
-.flow .checklist small {
-  display: inline;
-}
-
-.choice {
-  border: 0;
-  margin: 0 0 14px;
-  padding: 0;
-}
-
-.choice legend {
-  font-size: 15px;
-  font-weight: 600;
-  margin-bottom: 4px;
-}
-
-.field.choice label {
-  display: flex;
-  align-items: center;
+.sk-shop-head > span {
+  flex: 1;
+  display: grid;
   gap: 10px;
-  margin-bottom: 8px;
-  padding: 11px 14px;
-  border: 1.5px solid var(--card-border);
+}
+
+.sk-cell {
+  display: grid;
+  gap: 10px;
+  padding: 10px 10px 14px;
+}
+
+.sk-photo {
+  aspect-ratio: 1;
   border-radius: 12px;
-  font-size: 17px;
-  font-weight: 400;
-  cursor: pointer;
 }
 
-.field.choice label:has(input:checked) {
-  border-color: var(--terracotta);
-  font-weight: 600;
+/* ---------- The shop ---------- */
+
+.shop.with-cart {
+  padding-bottom: 72px;
 }
 
-.field.choice input {
-  width: 20px;
-  height: 20px;
-  margin: 0;
-  accent-color: var(--terracotta);
-}
-
-.flow .choice small {
-  display: inline;
-  margin-left: auto;
-  font-size: 14px;
-  font-weight: 400;
-}
-
-/* Products */
-.product-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.product-list > li {
-  margin-bottom: 12px;
-}
-
-.product-row {
-  display: grid;
-  grid-template-columns: 64px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 14px;
-}
-
-.thumb {
-  display: grid;
-  place-items: center;
-  width: 64px;
-  height: 64px;
-  overflow: hidden;
-  border-radius: 12px;
-  background: var(--bg);
-  font: 700 26px/1 var(--font-heading);
-}
-
-.product-info {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.product-row .actions {
-  align-items: center;
-}
-
-.hidden-product {
-  border-style: dashed;
-}
-
-.hidden-product .thumb {
-  opacity: 0.5;
-}
-
-.product-form textarea {
-  resize: vertical;
-}
-
-.variants {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  column-gap: 12px;
-  border: 0;
-  margin: 0 0 4px;
-  padding: 0;
-}
-
-.variants legend {
-  font-weight: 600;
-  margin-bottom: 6px;
-}
-
-.more-langs {
-  margin: 0 0 18px;
-}
-
-.more-langs summary {
-  padding: 6px 0;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.more-langs[open] summary {
-  margin-bottom: 8px;
-}
-
-/* The AI box: clearly a helper, not the form itself */
-.ai-box {
-  margin: 4px 0 18px;
-  padding: 16px;
-  border: 2px dashed var(--amber);
-  border-radius: 14px;
-  background: var(--bg);
-}
-
-.ai-box h3 {
-  font: 700 18px/1.2 var(--font-heading);
-  margin: 0 0 12px;
-}
-
-.ai-box .notice {
-  background: var(--card);
-}
-
-.flow .ai-text {
-  max-height: 240px;
-  overflow: auto;
-  margin: 12px 0 0;
-  padding: 12px;
-  border-radius: 10px;
-  background: var(--card);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  font-size: 16px;
-}
-
-.ai-text.typing::after {
-  content: '▍';
-  color: var(--terracotta);
-  animation: blink 1s steps(1) infinite;
-}
-
-@keyframes blink {
-  50% {
-    opacity: 0;
-  }
-}
-
-.ai-result {
-  margin-top: 14px;
-}
-
-.ai-result dl {
-  margin: 0 0 12px;
-}
-
-.ai-result dl > div {
-  margin-bottom: 10px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: var(--card);
-}
-
-.ai-result dt {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--muted);
-}
-
-.ai-result dd {
-  margin: 2px 0 0;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-/* Share */
-.flow .share-link {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 16px;
-  padding: 16px;
-  border: 2px solid var(--amber);
-  border-radius: 14px;
-  background: var(--card);
-}
-
-.share-link a {
-  font-size: 20px;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-.share-text {
-  margin: 0 0 12px;
-  padding: 12px;
-  border-radius: 10px;
-  background: var(--bg);
-  font: inherit;
-  font-size: 16px;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-/* The shop with its logo and photos */
 .shop-head {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
+  margin-bottom: 24px;
 }
 
 .shop-logo {
   flex: none;
   width: 64px;
   height: 64px;
-  margin-top: 16px;
-  border: 2px solid var(--amber);
-  border-radius: 50%;
+  border-radius: var(--r-slab);
   object-fit: cover;
+  background: var(--white);
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 
-.good-img.photo {
+.shop-logo.letter {
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+  color: var(--on-ink);
+  font: 800 28px/1 var(--font-display);
+}
+
+.shop-head h1 {
+  font-size: clamp(30px, 7vw, 48px);
+}
+
+.perks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+.perks li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.perks .icon {
+  width: 18px;
+  height: 18px;
+  color: var(--ink);
+}
+
+/* Whole cells on hairlines: the lattice. Each cell draws its own right and bottom line inside
+   itself (an outside line would sit under the next cell). The ::after fills what is left of a
+   half-empty last row, so the lattice stays closed; on a full row it is an empty row of no height. */
+.goods {
+  --cell-line: inset -1px -1px 0 var(--line);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0 calc(var(--gutter) * -1);
+  padding: 0;
+  list-style: none;
+  background: var(--slab);
+  border-top: 1px solid var(--line);
+}
+
+.goods::after {
+  content: '';
+  grid-column: auto / -1;
+  box-shadow: var(--cell-line);
+}
+
+.good {
+  display: flex;
+  flex-direction: column;
+  background: var(--slab);
+  padding: 10px 10px 14px;
+  min-width: 0;
+  box-shadow: var(--cell-line);
+}
+
+/* Edge to edge on a phone: no line along the right edge of the screen */
+@media (max-width: 639px) {
+  .good:nth-child(2n),
+  .goods::after {
+    box-shadow: inset 0 -1px 0 var(--line);
+  }
+}
+
+@media (min-width: 640px) {
+  .goods {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 640px) and (max-width: 759px) {
+  .good:nth-child(3n),
+  .goods::after {
+    box-shadow: inset 0 -1px 0 var(--line);
+  }
+}
+
+/* A framed window from a tablet up: the frame gives the top and left edge, the cells the rest */
+@media (min-width: 760px) {
+  .goods {
+    margin: 0;
+    border: 1px solid var(--line);
+    border-right: 0;
+    border-bottom: 0;
+    border-radius: var(--r-slab);
+    overflow: hidden;
+  }
+}
+
+@media (min-width: 1000px) {
+  .goods {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.good-photo {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--concrete-deep);
+}
+
+.good-photo img {
   display: block;
   width: 100%;
-  height: auto;
-  aspect-ratio: 4 / 3;
+  height: 100%;
   object-fit: cover;
-  background: var(--bg);
 }
 
-@media (max-width: 560px) {
-  .good-img.photo {
-    width: 76px;
-    height: 76px;
-    aspect-ratio: 1;
-  }
+.good-letter {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--ink-3);
+  font: 800 clamp(40px, 12vw, 64px)/1 var(--font-display);
+}
 
-  .shop-logo {
-    width: 48px;
-    height: 48px;
-    margin-top: 10px;
-  }
+.good-flag {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--on-ink);
+  font: 600 12px/1.3 var(--font-body);
+}
 
+.good.sold .good-photo img,
+.good.sold .good-letter {
+  opacity: 0.5;
+}
+
+.good-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 10px;
+}
+
+.good-body h2 {
+  font: 600 15px/1.3 var(--font-body);
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+
+.good-desc {
+  color: var(--ink-3);
+  font-size: 13px;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.good-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 8px;
+  margin-top: 2px;
+}
+
+.good-price .money {
+  font: 800 19px/1.2 var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.good-price small {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.good-add {
+  display: grid;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 10px;
+}
+
+.good-add .field {
+  margin: 0;
+  gap: 4px;
+}
+
+.good-add .field label {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.good-add .field select {
+  min-height: 40px;
+  padding-block: 8px;
+  font-size: 15px;
+}
+
+.btn.added {
+  background: var(--patina);
+}
+
+.btn.added:hover {
+  background: var(--patina);
+}
+
+/* The cart follows the customer down the list */
+.cart-bar {
+  position: fixed;
+  z-index: 25;
+  left: 12px;
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  max-width: 560px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  padding: 6px 6px 6px 18px;
+  border-radius: var(--r-slab);
+  background: var(--ink);
+  color: var(--on-ink);
+  text-decoration: none;
+  font-size: 15px;
+  box-shadow: 0 16px 32px -16px rgb(28 28 26 / 60%);
+}
+
+.cart-bar:hover {
+  color: var(--on-ink);
+}
+
+.cart-bar-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--r-ctl);
+  background: var(--brick);
+  color: #fff;
+  font-weight: 600;
+}
+
+.cart-bar:hover .cart-bar-go {
+  background: var(--brick-press);
+}
+
+/* ---------- Cart and checkout ---------- */
+
+.cart-lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cart-lines li {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  gap: 4px 14px;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.cart-lines li:first-child {
+  padding-top: 0;
+}
+
+.cart-lines li:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.line-photo {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  border-radius: var(--r-ctl);
+  background: var(--concrete-deep);
+  color: var(--ink-3);
+  font: 800 22px/1 var(--font-display);
+}
+
+.line-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.line-name {
+  display: grid;
+  min-width: 0;
+}
+
+.line-name strong {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.line-name small {
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+.line-total {
+  font: 800 17px/1 var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.line-controls {
+  grid-column: 2 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--r-ctl);
+  box-shadow: inset 0 0 0 1.5px var(--line-strong);
+  background: var(--white);
+}
+
+.stepper button {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  background: none;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  cursor: pointer;
+  border-radius: var(--r-ctl);
+}
+
+.stepper .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.stepper button:hover:not(:disabled) {
+  background: var(--concrete);
+}
+
+.stepper button:disabled {
+  color: #a8a49c;
+  cursor: not-allowed;
+}
+
+.stepper span {
+  min-width: 28px;
+  text-align: center;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.summary {
+  display: grid;
+  gap: 16px;
+}
+
+.summary > h2 {
+  margin: 0;
+}
+
+.coupon {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.coupon .field {
+  flex: 1;
+  margin: 0;
+}
+
+.coupon .btn {
+  margin-top: 26px;
+  min-height: 48px;
+}
+
+.coupon-on {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: var(--r-ctl);
+  background: var(--patina-tint);
+}
+
+.pay-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+.pay-note .icon {
+  margin-top: 1px;
+  color: var(--ink);
+}
+
+.lines {
+  margin: 0 0 4px;
+  padding: 0;
+  list-style: none;
+}
+
+.lines li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.lines .qty {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.lines small {
+  color: var(--ink-3);
+}
+
+.totals {
+  display: grid;
+  margin: 0;
+}
+
+.totals div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  color: var(--ink-2);
+}
+
+.totals dd {
+  margin: 0;
+  color: var(--ink);
+}
+
+.totals .grand {
+  align-items: baseline;
+  margin-top: 6px;
+  padding-top: 12px;
+  border-top: 1.5px solid var(--ink);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.totals .grand dd {
+  font: 800 28px/1 var(--font-display);
+  letter-spacing: -0.03em;
+}
+
+/* ---------- One order ---------- */
+
+.order-now {
+  margin-bottom: 16px;
+}
+
+.order-now-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-bottom: 16px;
+}
+
+.order-now-total {
+  margin-left: auto;
+  font: 800 30px/1 var(--font-display);
+  letter-spacing: -0.03em;
+}
+
+.order-now h2 {
+  font-size: 22px;
+  margin-bottom: 6px;
+}
+
+.order-now .next {
+  color: var(--ink-2);
+  font-size: 17px;
+  margin-bottom: 16px;
+  max-width: 56ch;
+}
+
+.order-now h2 + .next {
+  font-size: 16px;
+}
+
+.order-now .next:last-child {
+  margin-bottom: 0;
+}
+
+.order-now form h2 {
+  margin-bottom: 12px;
+}
+
+.next-done {
+  color: var(--ink-2);
+}
+
+.step-form {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.call-shop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.order-details h2 {
+  margin-bottom: 12px;
+}
+
+.facts {
+  display: grid;
+  margin: 0 0 8px;
+}
+
+.facts div {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.facts dt {
+  color: var(--ink-3);
+  font-size: 14px;
+}
+
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.timeline {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline li {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  gap: 10px;
+  align-items: start;
+  font-size: 15px;
+}
+
+.timeline .dome {
+  width: 16px;
+  height: 14px;
+  margin-top: 3px;
+}
+
+.timeline time {
+  color: var(--ink-3);
+  font-size: 14px;
+}
+
+.timeline small {
+  display: block;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+.timeline .stop .dome {
+  color: var(--brick);
+}
+
+.timeline .stop .dome path {
+  stroke-dasharray: 2.5 2;
+}
+
+/* ---------- Panel ---------- */
+
+.shop-list {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.shop-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 12px 16px;
+  border-radius: var(--r-ctl);
+  background: var(--slab);
+  border: 1px solid var(--line);
+}
+
+.shop-list small {
+  color: var(--ink-3);
+}
+
+.shop-list .actions {
+  margin-left: auto;
+  gap: 14px;
+  font-size: 15px;
+}
+
+/* ---------- Customer: open a shop by its address ---------- */
+
+.open-shop {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 520px;
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line-strong);
+}
+
+.open-shop .field {
+  flex: 1;
+  margin: 0;
+}
+
+.open-shop .btn {
+  margin-top: 26px;
+  min-height: 48px;
+}
+
+/* ---------- Products ---------- */
+
+.product-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-radius: var(--r-slab);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--line);
+  gap: 1px;
+}
+
+.product-row {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  background: var(--slab);
+}
+
+.product-editing {
+  background: var(--slab);
+  padding: 8px;
+}
+
+.thumb {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  border-radius: var(--r-ctl);
+  background: var(--concrete-deep);
+  color: var(--ink-3);
+  font: 800 22px/1 var(--font-display);
+}
+
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.product-info {
+  display: grid;
+  min-width: 0;
+}
+
+.product-info strong {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.product-info small {
+  color: var(--ink-3);
+  font-size: 14px;
+}
+
+.product-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.hidden-product .thumb,
+.hidden-product .product-info {
+  opacity: 0.55;
+}
+
+@media (max-width: 520px) {
   .product-row {
     grid-template-columns: 56px minmax(0, 1fr);
   }
 
-  .product-row .thumb {
-    width: 56px;
-    height: 56px;
+  .product-actions {
+    grid-column: 2;
+  }
+}
+
+/* The product form */
+.product-form {
+  margin-bottom: 16px;
+}
+
+.product-form > h2 {
+  margin-bottom: 16px;
+}
+
+.photo-pick {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.photo-preview {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  overflow: hidden;
+  border-radius: var(--r-slab);
+  border: 1.5px dashed var(--line-strong);
+  background: var(--white);
+  color: var(--ink-3);
+  font: 800 32px/1 var(--font-display);
+}
+
+.photo-preview.round {
+  border-radius: 24px;
+}
+
+.photo-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo-preview .icon {
+  width: 32px;
+  height: 32px;
+  stroke-width: 1.5;
+}
+
+.photo-pick .field {
+  flex: 1;
+  min-width: 0; /* a file input will not shrink below its own width otherwise */
+  margin: 0;
+}
+
+/* The browser's own file button speaks the phone's language and cannot be restyled, so the label
+   is the button and the input is hidden (still focusable, still clicked through the label). */
+.photo-pick .field {
+  position: relative;
+  justify-items: start;
+}
+
+.photo-pick input[type='file'] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+}
+
+.photo-pick .field label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--r-ctl);
+  background: var(--ink);
+  color: var(--on-ink);
+  font: 600 15px/1 var(--font-body);
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.photo-pick .field label:hover {
+  background: #33322f;
+}
+
+.photo-pick .field:focus-within label {
+  outline: 3px solid var(--amber);
+  outline-offset: 2px;
+}
+
+.photo-pick .field:has(input:disabled) label {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.photo-pick .field label .icon {
+  width: 20px;
+  height: 20px;
+}
+
+.variants {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 0 12px;
+}
+
+.variants legend {
+  grid-column: 1 / -1;
+  margin-bottom: 6px;
+}
+
+.more-langs {
+  margin: 0 0 16px;
+  border-radius: var(--r-ctl);
+  border: 1px solid var(--line);
+  background: var(--white);
+}
+
+.more-langs summary {
+  padding: 12px 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.more-langs[open] summary {
+  border-bottom: 1px solid var(--line);
+}
+
+.more-langs .field {
+  margin: 16px;
+}
+
+/* The AI box: a helper next to the form, not the form */
+.ai-box {
+  margin: 4px 0 20px;
+  padding: 16px;
+  border-radius: var(--r-slab);
+  background: var(--concrete);
+  border: 1px solid var(--line);
+}
+
+.ai-box h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.ai-text {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: var(--r-ctl);
+  background: var(--white);
+  white-space: pre-wrap;
+  font-size: 15px;
+}
+
+.ai-text.typing::after {
+  content: '';
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  margin-left: 2px;
+  vertical-align: -0.15em;
+  background: var(--brick);
+  animation: caret 1s steps(1) infinite;
+}
+
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+.ai-result {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.ai-result dl {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.ai-result dl div {
+  padding: 12px 14px;
+  border-radius: var(--r-ctl);
+  background: var(--white);
+}
+
+.ai-result dt {
+  margin-bottom: 4px;
+  color: var(--ink-3);
+  font: 700 12px/1 var(--font-display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ai-result dd {
+  margin: 0;
+  font-size: 15px;
+}
+
+.ai-box .notice {
+  margin: 12px 0 0;
+}
+
+/* ---------- Shop setup ---------- */
+
+.wizard-step .card > h2 {
+  margin-bottom: 6px;
+}
+
+.wizard-step .card > .lead {
+  margin-bottom: 20px;
+}
+
+.wizard-step > section > .lead {
+  margin-bottom: 16px;
+}
+
+.wizard-step .actions {
+  margin-top: 8px;
+}
+
+.city-rows {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.city-rows li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
+  gap: 0 10px;
+  align-items: end;
+}
+
+.city-rows li .field {
+  margin-bottom: 10px;
+}
+
+.city-rows li .link-btn {
+  margin-bottom: 24px;
+}
+
+/* The labels are read on every row, but shown only above the first one */
+.city-rows li + li label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.checklist {
+  display: grid;
+  gap: 2px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.checklist li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.checklist .dome {
+  width: 18px;
+  height: 16px;
+}
+
+.checklist small {
+  margin-left: auto;
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+.checklist .needed .dome {
+  color: var(--brick);
+}
+
+.checklist .needed small {
+  color: var(--brick-text);
+  font-weight: 600;
+}
+
+.checklist .done span {
+  color: var(--ink-2);
+}
+
+.how {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 16px;
+  padding-left: 20px;
+}
+
+.how li::marker {
+  font-weight: 700;
+}
+
+/* ---------- Share ---------- */
+
+.share-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 14px;
+  margin-bottom: 16px;
+}
+
+.share-link > a {
+  flex: 1;
+  min-width: 0;
+  font: 800 clamp(18px, 4.6vw, 24px)/1.2 var(--font-display);
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.share-text {
+  margin: 0 0 10px;
+  padding: 14px;
+  border-radius: var(--r-ctl);
+  background: var(--white);
+  border: 1px solid var(--line);
+  white-space: pre-wrap;
+  font: 400 15px/1.5 var(--font-body);
+}
+
+.share-link + .split .card .field-hint {
+  margin-bottom: 12px;
+}
+
+/* ---------- Sign in ---------- */
+
+.signin {
+  display: grid;
+  gap: 16px;
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .signin {
+    grid-template-columns: minmax(0, 460px) minmax(0, 1fr);
+    gap: 24px;
+  }
+}
+
+.signin > form {
+  background: var(--white);
+  border-color: transparent;
+  box-shadow: var(--lift);
+}
+
+.signin form .btn {
+  width: 100%;
+}
+
+.test-logins h2 {
+  margin-bottom: 4px;
+}
+
+.test-logins ul {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.test-logins button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-ctl);
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.test-logins button:hover {
+  border-color: var(--ink);
+}
+
+.test-logins button > span:last-child {
+  display: grid;
+  font-size: 15px;
+}
+
+.test-logins small {
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+.pill {
+  flex: none;
+  min-width: 76px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--on-ink);
+  font: 600 12px/1.3 var(--font-body);
+  text-align: center;
+}
+
+/* ---------- Open a shop ---------- */
+
+.start {
+  display: grid;
+  gap: 16px;
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .start {
+    grid-template-columns: minmax(0, 520px) minmax(0, 1fr);
+    gap: 32px;
+  }
+}
+
+.start-form .btn {
+  width: 100%;
+}
+
+.start-why {
+  padding: 20px 4px;
+}
+
+.start-why h2 {
+  margin-bottom: 14px;
+}
+
+.start-why ul {
+  display: grid;
+  gap: 16px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.start-why li {
+  display: flex;
+  gap: 12px;
+  color: var(--ink-2);
+}
+
+.start-why li .icon {
+  margin-top: 2px;
+  color: var(--brick);
+}
+
+.start-why strong {
+  color: var(--ink);
+}
+
+/* ---------- Phones: a little tighter ---------- */
+
+@media (max-width: 420px) {
+  .card {
+    padding: 16px;
   }
 
-  .product-row .actions {
-    grid-column: 1 / -1;
+  .order-row {
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .order-total {
+    font-size: 19px;
+  }
+
+  .order-now-total {
+    font-size: 26px;
   }
 
   .city-rows li {
     grid-template-columns: minmax(0, 1fr) 96px auto;
-    gap: 0 8px;
-  }
-
-  .photo-pick {
-    grid-template-columns: 72px minmax(0, 1fr);
-    gap: 12px;
-  }
-
-  .photo-preview {
-    width: 72px;
-    height: 72px;
-    font-size: 28px;
-  }
-
-  .ai-box {
-    padding: 14px 12px;
-  }
-
-  .share-link a {
-    font-size: 17px;
-  }
-
-  .flow .tabs a {
-    padding: 6px 12px;
-  }
-
-  /* Five steps wrap to two lines on a phone: no connecting lines then. */
-  .wizard {
-    gap: 6px 16px;
-  }
-
-  .wizard li + li::before {
-    display: none;
-  }
-}
-
-/* Motion off for people who asked for it: everything still appears, just without moving. */
-@media (prefers-reduced-motion: reduce) {
-  .appear,
-  .skeleton,
-  .sk,
-  .ai-text.typing::after {
-    animation: none;
-  }
-
-  .btn {
-    transition: none;
-  }
-
-  .btn:active:not(:disabled) {
-    transform: none;
   }
 }

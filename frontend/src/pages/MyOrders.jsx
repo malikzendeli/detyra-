@@ -1,9 +1,10 @@
 // Step 6: the customer's own orders.
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router'
-import { dateTime, money } from '../format.js'
+import { useNavigate } from 'react-router'
+import { dateTime } from '../format.js'
 import { useLoad } from '../hooks.js'
-import { Empty, ErrorBox, Field, Page, Skeleton, Status } from '../ui.jsx'
+import { Icon } from '../icons.jsx'
+import { Empty, ErrorBox, Field, OrderRow, Page, Skeleton } from '../ui.jsx'
 
 export default function MyOrders() {
   const { data, error, reload } = useLoad('/orders')
@@ -20,19 +21,13 @@ export default function MyOrders() {
       ) : (
         <ul className="order-list">
           {data.orders.map((o) => (
-            <li key={o.id}>
-              <Link className="card" to={`/porosite/${o.id}`}>
-                <span>
-                  <strong>{o.number}</strong> · {o.shop_name}
-                  <small>
-                    {dateTime(o.created_at)} · {o.item_count} copë
-                  </small>
-                </span>
-                <span className="order-right">
-                  {money(o.total, o.currency)} <Status value={o.status} />
-                </span>
-              </Link>
-            </li>
+            <OrderRow
+              key={o.id}
+              to={`/porosite/${o.id}`}
+              order={o}
+              title={`· ${o.shop_name}`}
+              meta={`${dateTime(o.created_at)} · ${o.item_count} copë`}
+            />
           ))}
         </ul>
       )}
@@ -59,16 +54,21 @@ function OpenShop() {
   }
 
   return (
-    <form className="card narrow open-shop" onSubmit={submit} noValidate>
+    <form className="open-shop" onSubmit={submit} noValidate>
       <Field
-        label="Adresa e dyqanit"
+        label="Hap një dyqan me adresën e tij"
         name="shop"
         placeholder="butiku-era"
+        autoCapitalize="none"
+        spellCheck={false}
         value={address}
         error={problem}
         onChange={(e) => setAddress(e.target.value)}
       />
-      <button className="btn small">Hape dyqanin</button>
+      <button className="btn ink small">
+        Hape
+        <Icon name="right" />
+      </button>
     </form>
   )
 }

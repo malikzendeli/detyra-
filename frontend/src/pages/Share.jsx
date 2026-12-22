@@ -2,7 +2,8 @@
 import { useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import { useLoad } from '../hooks.js'
-import { ErrorBox, Notice, Page, ShopTabs, Skeleton } from '../ui.jsx'
+import { Icon } from '../icons.jsx'
+import { ErrorBox, Notice, Page, Skeleton } from '../ui.jsx'
 
 export default function Share() {
   const { slug } = useParams()
@@ -52,20 +53,20 @@ export default function Share() {
   ]
 
   return (
-    <Page title="Ndaje dyqanin">
-      <ShopTabs slug={slug} />
+    <Page title="Ndaje dyqanin" sub="Klientët porosisin nga ky link. Vendose aty ku të shkruajnë sot.">
       {state?.published && (
         <Notice kind="ok">
           <strong>Urime, {shop.name} është online!</strong> Prova falas zgjat 14 ditë. Tani thuaju klientëve.
         </Notice>
       )}
-      <p className="share-link appear">
+      <div className="share-link card now appear">
+        <Icon name="link" />
         <a href={shop.link} target="_blank" rel="noreferrer">
           {shop.link}
         </a>
         <CopyButton text={shop.link} label="Kopjo linkun" />
-      </p>
-      <div className="split">
+      </div>
+      <div className="split even">
         {texts.map((t) => (
           <section className="card appear" key={t.id} aria-labelledby={`share-${t.id}`}>
             <h2 id={`share-${t.id}`}>{t.title}</h2>
@@ -91,8 +92,9 @@ function CopyButton({ text, label = 'Kopjo tekstin' }) {
     setTimeout(() => setCopied(null), 2500)
   }
   return (
-    <button type="button" className="btn small" onClick={copy} aria-live="polite">
-      {copied === true ? 'U kopjua ✓' : copied === false ? 'Zgjidhe me dorë' : label}
+    <button type="button" className="btn small ink" onClick={copy} aria-live="polite">
+      <Icon name={copied === true ? 'check' : 'copy'} />
+      {copied === true ? 'U kopjua' : copied === false ? 'Zgjidhe me dorë' : label}
     </button>
   )
 }

@@ -85,7 +85,7 @@ This runs every back-end test (`node --test`) on a temporary database, never on 
 
 ## Fast on a phone
 
-Every page is loaded only when it is opened. Photos lower on the page load when you scroll to them, a grey skeleton in the shape of the content shows while data loads, and animations are short and turned off when the phone asks for less motion. No sideways scroll at 375 px, on a tablet or on a laptop. Lighthouse (phone, production build): Performance **97** on the landing page, sign-in, shop sign-up, the shop, an order and the panel. To measure it yourself, keep `npm run dev` running, then run `npm run build` and `npm run preview -w frontend`, and run Lighthouse on http://localhost:4173.
+Every page is loaded only when it is opened. Photos lower on the page load when you scroll to them, a grey skeleton in the shape of the content shows while data loads, and animations are short and turned off when the phone asks for less motion. No sideways scroll at 375 px, on a tablet or on a laptop. Lighthouse (phone, production build, after the December redesign): Performance **94–97** and Accessibility **100** on the landing page, sign-in, shop sign-up, the shop, the panel and an order. To measure it yourself, keep `npm run dev` running, then run `npm run build` and `npm run preview -w frontend`, and run Lighthouse on http://localhost:4173.
 
 To start again with fresh data, stop the app, delete `backend/data/tezga.db*` and run `npm run migrate`.
 

@@ -5,7 +5,8 @@ import { post } from '../api.js'
 import { useAuth } from '../auth.jsx'
 import { money } from '../format.js'
 import { useCart, useLoad, useQuote } from '../hooks.js'
-import { Empty, ErrorBox, Field, Notice, OrderLines, Page, Skeleton, Steps, Totals } from '../ui.jsx'
+import { Icon } from '../icons.jsx'
+import { CartLink, Empty, ErrorBox, Field, Notice, OrderLines, Page, Skeleton, Steps, Totals } from '../ui.jsx'
 
 const OTHER = '__other'
 
@@ -43,24 +44,28 @@ function CheckoutOf({ slug }) {
 
   const city = (form.listed === OTHER ? form.other : form.listed).trim()
   const { quote, error: quoteError, reload: requote } = useQuote(slug, { ...cart, city })
+  const count = cart.items.reduce((sum, i) => sum + i.quantity, 0)
+  const top = <CartLink slug={slug} count={count} />
+  const back = { to: `/d/${slug}/shporta`, label: 'Te shporta' }
+  const title = 'Ku ta sjellim?'
 
   if (error) {
     return (
-      <Page title="Porosit">
+      <Page title={title} top={top} back={back}>
         <ErrorBox error={error} onRetry={reload} />
       </Page>
     )
   }
   if (!data) {
     return (
-      <Page title="Porosit">
+      <Page title={title} top={top} back={back}>
         <Skeleton kind="order" />
       </Page>
     )
   }
   if (cart.items.length === 0) {
     return (
-      <Page title="Porosit">
+      <Page title={title} top={top} back={back}>
         <Empty title="Shporta është bosh.">
           <Link className="btn small" to={`/d/${slug}`}>
             Shiko produktet
@@ -114,11 +119,8 @@ function CheckoutOf({ slug }) {
   })
 
   return (
-    <Page title="Porosit">
+    <Page title={title} top={top} back={back}>
       <Steps at={2} />
-      <p>
-        <Link to={`/d/${slug}/shporta`}>← Te shporta</Link>
-      </p>
       <form className="split" onSubmit={submit} noValidate>
         <section className="card" aria-label="Ku ta sjellim">
           <div className="two">
@@ -137,24 +139,25 @@ function CheckoutOf({ slug }) {
             <option value="">Zgjidh qytetin</option>
             {data.cities.map((c) => (
               <option key={c.city} value={c.city}>
-                {c.city} · {money(c.price, currency)}
+                {c.city} · dërgesa {money(c.price, currency)}
               </option>
             ))}
-            <option value={OTHER}>Qytet tjetër · {money(otherPrice, currency)}</option>
+            <option value={OTHER}>Qytet tjetër · dërgesa {money(otherPrice, currency)}</option>
           </Field>
           {form.listed === OTHER && <Field label="Cili qytet?" maxLength={60} {...field('other')} error={errors.city} />}
-          <Field label="Adresa" autoComplete="street-address" maxLength={200} {...field('address')} />
-          <Field as="textarea" label="Shënim (nëse do)" rows={2} maxLength={500} {...field('note')} />
+          <Field label="Adresa" autoComplete="street-address" placeholder="Rruga dhe numri" maxLength={200} {...field('address')} />
+          <Field as="textarea" label="Shënim për dyqanin (nëse do)" rows={2} maxLength={500} {...field('note')} />
         </section>
 
-        <section className="card" aria-label="Porosia">
+        <section className="card sticky-side summary" aria-label="Porosia">
+          <h2>Porosia</h2>
           {problem && <Notice>{problem}</Notice>}
           {quoteError ? (
             <>
               {quoteError.message !== problem && (
                 <ErrorBox error={quoteError} onRetry={quoteError.status === 409 ? undefined : requote} />
               )}
-              <Link className="btn small" to={`/d/${slug}/shporta`}>
+              <Link className="btn small plain" to={`/d/${slug}/shporta`}>
                 Ndryshoje shportën
               </Link>
             </>
@@ -168,10 +171,11 @@ function CheckoutOf({ slug }) {
               ) : (
                 <Skeleton kind="totals" />
               )}
-              <button className="btn" disabled={busy || !quote}>
-                {busy ? 'Duke porositur…' : 'Porosit'}
+              <button className="btn wide" disabled={busy || !quote}>
+                {busy ? 'Duke porositur…' : total === null ? 'Porosit' : `Porosit · ${money(total, currency)}`}
               </button>
-              <p className="field-hint">
+              <p className="pay-note">
+                <Icon name="cash" />
                 {total === null
                   ? 'Zgjidh qytetin për ta parë totalin.'
                   : `Te dera paguan saktësisht ${money(total, currency)}, me para në dorë.`}

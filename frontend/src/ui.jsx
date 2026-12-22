@@ -1,91 +1,221 @@
-// Small pieces every screen of the flow uses.
+// Small pieces every screen uses: the shell, messages, fields, the domes of an order, skeletons.
 import { useState } from 'react'
-import { Link, NavLink } from 'react-router'
+import { Link, NavLink, useLocation, useParams } from 'react-router'
 import { post } from './api.js'
-import { homeOf, useAuth } from './auth.jsx'
+import { useAuth } from './auth.jsx'
 import { dateTime, money } from './format.js'
+import { Icon } from './icons.jsx'
 import { Logo } from './Logo.jsx'
 
-const ROLE_NAMES = { customer: 'Klient', owner: 'Pronar', staff: 'Staf', admin: 'Admin' }
+// ---------- The shell ----------
 
-/** Header + content. The menu shows only what this role can open. */
-export function Page({ title, children }) {
-  const { user, signOut } = useAuth()
-  const [failed, setFailed] = useState(false)
+/**
+ * The ink bar on top (and, for sellers on a phone, the tab bar at the bottom), then the page.
+ * `top` adds something to the bar (the cart in a shop). `back` is { to, label }. `actions` sit next to the title.
+ */
+export function Page({ title, sub, back, actions, top, children }) {
+  const { user } = useAuth()
+  const seller = user && (user.role === 'owner' || user.role === 'staff')
   return (
-    <>
-      <div className="awning" aria-hidden="true" />
-      <div className="page flow">
-        <header className="flow-top">
-          <Link to="/" className="flow-logo">
-            <Logo size={40} />
+    <div className={seller ? 'has-tabbar' : undefined}>
+      <Shell user={user} top={top} />
+      <main className="page-main">
+        {back && (
+          <Link className="back" to={back.to}>
+            <Icon name="left" />
+            {back.label}
           </Link>
-          {user && (
-            <nav className="flow-nav" aria-label="Menyja">
-              {user.role !== 'admin' && (
-                <NavLink to={homeOf(user)}>
-                  {user.role === 'customer' ? (
-                    'Porositë e mia'
-                  ) : (
-                    <>
-                      Porositë<span className="long"> e dyqanit</span>
-                    </>
-                  )}
-                </NavLink>
-              )}
-              <span className="flow-user">
-                <span className="long">{user.name}</span> <span className="pill">{ROLE_NAMES[user.role]}</span>
-              </span>
-              <button type="button" className="link-btn" onClick={() => signOut().catch(() => setFailed(true))}>
-                Dil
-              </button>
-            </nav>
-          )}
-          {user === null && (
-            <nav className="flow-nav" aria-label="Menyja">
-              <NavLink to="/kycu">Kyçu</NavLink>
-              <NavLink to="/regjistrohu">Regjistrohu</NavLink>
-            </nav>
-          )}
-        </header>
-        {failed && <Notice>Dalja nuk u krye. Provo prapë.</Notice>}
-        <main>
-          {title && <h1>{title}</h1>}
-          {children}
-        </main>
-      </div>
-    </>
+        )}
+        {(title || actions) && (
+          <div className="page-head">
+            {title && <h1>{title}</h1>}
+            {actions}
+            {sub && <p className="sub">{sub}</p>}
+          </div>
+        )}
+        {children}
+      </main>
+    </div>
   )
 }
 
+export function Shell({ user, top, plain = false }) {
+  const { signOut } = useAuth()
+  const [failed, setFailed] = useState(false)
+  const out = () => signOut().catch(() => setFailed(true))
+  return (
+    <header className="shell-top">
+      <div className="shell-top-in">
+        <Link to="/" className="brand" aria-label="Tezga, faqja e parë">
+          <Logo size={34} />
+        </Link>
+        {!plain && user && (user.role === 'owner' || user.role === 'staff') && <SellerNav user={user} />}
+        <nav className="shell-links" aria-label="Llogaria">
+          {top}
+          {user?.role === 'customer' && (
+            <NavLink className="shell-link" to="/porosite" end aria-label="Porositë e mia">
+              <Icon name="orders" />
+              <span className="long">Porositë e mia</span>
+            </NavLink>
+          )}
+          {user && (
+            <>
+              <span className="shell-who">{user.name}</span>
+              <button type="button" className="link-btn" onClick={out} aria-label="Dil">
+                <Icon name="out" />
+                <span className="long">Dil</span>
+              </button>
+            </>
+          )}
+          {user === null && (
+            <>
+              <NavLink className="shell-link" to="/kycu">
+                Kyçu
+              </NavLink>
+              <NavLink className="shell-link" to="/regjistrohu">
+                Regjistrohu
+              </NavLink>
+            </>
+          )}
+        </nav>
+      </div>
+      {failed && (
+        <p className="shell-error" role="alert">
+          Dalja nuk u krye. Provo prapë.
+        </p>
+      )}
+    </header>
+  )
+}
+
+/** Orders, products, the shop, share. Staff see orders and products only. */
+function SellerNav({ user }) {
+  const params = useParams()
+  const { pathname } = useLocation()
+  const shop = user.shops.find((s) => s.slug === params.slug) ?? user.shops[0]
+  if (!shop) return null
+  const owner = shop.role === 'owner'
+  return (
+    <nav className="seller-nav" aria-label={`Dyqani ${shop.name}`}>
+      {/* One order is still part of the orders tab */}
+      <NavLink to="/paneli" end className={({ isActive }) => (isActive || pathname.startsWith('/paneli/porosite') ? 'active' : undefined)}>
+        <Icon name="orders" />
+        Porositë
+      </NavLink>
+      <NavLink to={`/paneli/${shop.slug}/produktet`}>
+        <Icon name="products" />
+        Produktet
+      </NavLink>
+      {owner && (
+        <NavLink to={`/paneli/${shop.slug}/nisja`}>
+          <Icon name="shop" />
+          {shop.status === 'draft' ? 'Hapat' : 'Dyqani'}
+        </NavLink>
+      )}
+      {owner && shop.status !== 'draft' && (
+        <NavLink to={`/paneli/${shop.slug}/ndaj`}>
+          <Icon name="share" />
+          Ndaje
+        </NavLink>
+      )}
+    </nav>
+  )
+}
+
+/** The cart in the top bar, with how many pieces are in it. */
+export function CartLink({ slug, count }) {
+  return (
+    <Link className="shell-link cart-link" to={`/d/${slug}/shporta`} aria-label={`Shporta, ${count} copë`}>
+      <Icon name="bag" />
+      <span className="long">Shporta</span>
+      {count > 0 && <span className="count-dot">{count}</span>}
+    </Link>
+  )
+}
+
+// ---------- Domes: the steps of an order, and of any task ----------
+
+/** One dome. state: 'done' | 'now' | undefined (still to come). */
+export function Dome({ state }) {
+  return (
+    <svg className={state ? `dome ${state}` : 'dome'} viewBox="0 0 16 14" aria-hidden="true" focusable="false">
+      <path d="M1.75 13.25V8a6.25 6.25 0 0 1 12.5 0v5.25z" />
+    </svg>
+  )
+}
+
+const ROAD = ['new', 'confirmed', 'shipped', 'completed']
+
+/** The four steps of an order: new, confirmed, shipped, completed. The status word next to it says the same. */
+export function Domes({ status, big = false }) {
+  const stopped = status === 'cancelled'
+  // Returned: it got as far as shipped.
+  const at = status === 'returned' ? 3 : status === 'completed' ? 4 : ROAD.indexOf(status)
+  return (
+    <span className={`domes${big ? ' big' : ''}${stopped ? ' stopped' : ''}`} aria-hidden="true">
+      {ROAD.map((step, i) => (
+        <Dome key={step} state={stopped ? undefined : i < at ? 'done' : i === at ? 'now' : undefined} />
+      ))}
+    </span>
+  )
+}
+
+const STATUS = {
+  new: 'E re',
+  confirmed: 'E konfirmuar',
+  shipped: 'E nisur',
+  completed: 'E përfunduar',
+  cancelled: 'E anuluar',
+  returned: 'E kthyer',
+}
+
+export const Status = ({ value }) => (
+  <span className={`status status-${value}`}>
+    <Dome />
+    {STATUS[value]}
+  </span>
+)
+
 const STEPS = ['Shporta', 'Adresa', 'Gati']
 
-/** Where the customer is while ordering: 1 cart, 2 address, 3 done. */
-export function Steps({ at, names = STEPS, label = 'Hapat e porosisë' }) {
+/** Where you are in a task: domes on a line. `done` overrides which are done; with onPick each step is a button. */
+export function Steps({ at, names = STEPS, done, label = 'Hapat e porosisë', onPick }) {
   return (
     <ol className="steps" aria-label={label}>
-      {names.map((name, i) => (
-        <li key={name} className={i + 1 < at ? 'done' : undefined} aria-current={i + 1 === at ? 'step' : undefined}>
-          <span className="step-no" aria-hidden="true">
-            {i + 1 < at ? '✓' : i + 1}
-          </span>
-          {name}
-        </li>
-      ))}
+      {names.map((name, i) => {
+        const isDone = done ? done[i] : i + 1 < at
+        const isNow = i + 1 === at
+        const inner = (
+          <>
+            <span className="step-top">
+              <Dome state={isNow ? 'now' : isDone ? 'done' : undefined} />
+              <i className="step-line" />
+            </span>
+            <span className="step-label">
+              {name}
+              {isDone && <span className="visually-hidden"> (bërë)</span>}
+            </span>
+          </>
+        )
+        return (
+          <li key={name} className={isDone ? 'done' : undefined} aria-current={isNow ? 'step' : undefined}>
+            {onPick ? (
+              <button type="button" className="step" onClick={() => onPick(i + 1)}>
+                {inner}
+              </button>
+            ) : (
+              <span className="step">{inner}</span>
+            )}
+          </li>
+        )
+      })}
     </ol>
   )
 }
 
-export function Loading({ text = 'Duke u hapur…' }) {
-  return (
-    <p className="loading" role="status">
-      <span className="spinner" aria-hidden="true" />
-      {text}
-    </p>
-  )
-}
+// ---------- Messages ----------
 
-/** A message with a terracotta edge: something went wrong or needs attention. */
+/** A message in a tinted box: bad (default), ok or info. */
 export function Notice({ children, kind = 'bad' }) {
   return (
     <div className={`notice ${kind}`} role={kind === 'bad' ? 'alert' : 'status'}>
@@ -99,7 +229,8 @@ export function ErrorBox({ error, onRetry }) {
     <Notice>
       <p>{error.message}</p>
       {onRetry && error.status !== 404 && error.status !== 403 && (
-        <button type="button" className="btn small" onClick={onRetry}>
+        <button type="button" className="btn small plain" onClick={onRetry}>
+          <Icon name="refresh" />
           Provo prapë
         </button>
       )}
@@ -107,9 +238,11 @@ export function ErrorBox({ error, onRetry }) {
   )
 }
 
+/** Nothing here yet: a big outlined dome, a sentence, and the way on. */
 export function Empty({ title, children }) {
   return (
     <div className="empty">
+      <Dome />
       <h2>{title}</h2>
       {children}
     </div>
@@ -146,16 +279,28 @@ export function Field({ label, name, error, hint, as: Tag = 'input', children, .
   )
 }
 
-const STATUS = {
-  new: 'E re',
-  confirmed: 'E konfirmuar',
-  shipped: 'E nisur',
-  completed: 'E përfunduar',
-  cancelled: 'E anuluar',
-  returned: 'E kthyer',
-}
+// ---------- Orders ----------
 
-export const Status = ({ value }) => <span className={`status status-${value}`}>{STATUS[value]}</span>
+/** One order in a list: its domes, number, who or which shop, the total and the status word. */
+export function OrderRow({ to, order: o, title, meta, highlight = false }) {
+  return (
+    <li>
+      <Link className={highlight ? 'order-row card now' : 'order-row card'} to={to}>
+        <span className="order-main">
+          <Domes status={o.status} />
+          <span className="order-title">
+            <b>{o.number}</b> {title}
+          </span>
+          <small>{meta}</small>
+        </span>
+        <span className="order-side">
+          <b className="order-total money">{money(o.total, o.currency)}</b>
+          <Status value={o.status} />
+        </span>
+      </Link>
+    </li>
+  )
+}
 
 /** Subtotal, coupon, delivery and the total to pay at the door. Works for a quote and for a saved order. */
 export function Totals({ of, currency }) {
@@ -197,30 +342,45 @@ export function OrderLines({ lines, currency }) {
       {lines.map((l, i) => (
         <li key={i}>
           <span>
-            {l.quantity} × {l.product_name}
+            <b className="qty">{l.quantity} ×</b> {l.product_name}
             {l.variant_label && <small> · {l.variant_label}</small>}
           </span>
-          <span>{money(l.line_total, currency)}</span>
+          <span className="money">{money(l.line_total, currency)}</span>
         </li>
       ))}
     </ul>
   )
 }
 
-/** Who gets the order, where, and when it was placed and confirmed. */
+/** Who gets the order and where. */
 export function DeliveryDetails({ order: o }) {
   return (
-    <>
-      <p>
-        {o.first_name} {o.last_name}
-        <br />
-        <a href={`tel:${o.phone}`}>{o.phone}</a>
-        <br />
-        {o.address}, {o.city}
-      </p>
-      {o.note && <p>Shënim: {o.note}</p>}
-      <Timeline order={o} />
-    </>
+    <dl className="facts">
+      <div>
+        <dt>Marrësi</dt>
+        <dd>
+          {o.first_name} {o.last_name}
+        </dd>
+      </div>
+      <div>
+        <dt>Telefoni</dt>
+        <dd>
+          <a href={`tel:${o.phone}`}>{o.phone}</a>
+        </dd>
+      </div>
+      <div>
+        <dt>Adresa</dt>
+        <dd>
+          {o.address}, {o.city}
+        </dd>
+      </div>
+      {o.note && (
+        <div>
+          <dt>Shënim</dt>
+          <dd>{o.note}</dd>
+        </div>
+      )}
+    </dl>
   )
 }
 
@@ -237,45 +397,62 @@ const MOMENTS = [
 export function Timeline({ order: o }) {
   return (
     <ol className="timeline">
-      {MOMENTS.filter(([key]) => o[key]).map(([key, label]) => (
-        <li key={key} className={key === 'cancelled_at' || key === 'returned_at' ? 'stop' : undefined}>
-          <span>{label}</span> <time dateTime={o[key]}>{dateTime(o[key])}</time>
-          {key === 'shipped_at' && o.courier_name && (
-            <small>
-              {o.courier_name}
-              {o.tracking_code && ` · kodi ${o.tracking_code}`}
-            </small>
-          )}
-          {key === 'cancelled_at' && o.cancel_reason && <small>{o.cancel_reason}</small>}
-        </li>
-      ))}
+      {MOMENTS.filter(([key]) => o[key]).map(([key, label]) => {
+        const stop = key === 'cancelled_at' || key === 'returned_at'
+        return (
+          <li key={key} className={stop ? 'stop' : undefined}>
+            <Dome state={stop ? undefined : 'done'} />
+            <span>
+              <strong>{label}</strong> <time dateTime={o[key]}>{dateTime(o[key])}</time>
+              {key === 'shipped_at' && o.courier_name && (
+                <small>
+                  {o.courier_name}
+                  {o.tracking_code && ` · kodi ${o.tracking_code}`}
+                </small>
+              )}
+              {key === 'cancelled_at' && o.cancel_reason && <small>{o.cancel_reason}</small>}
+            </span>
+          </li>
+        )
+      })}
     </ol>
   )
 }
 
 // ---------- Loading skeletons: grey shapes of what is coming, not an empty page ----------
 
-const Bar = ({ w = '100%', h = 14 }) => <span className="sk" style={{ width: w, height: h }} />
+const Bar = ({ w = '100%', h = 14, dome = false }) => (
+  <span className={dome ? 'sk dome-sk' : 'sk'} style={{ width: w, height: h }} />
+)
 
-/** kind: 'list' (orders), 'shop' (product cards), 'order' (one order), 'form' (a card with fields), 'totals' (sums). */
+const SkDomes = ({ size = 14 }) => (
+  <span className="sk-domes">
+    {[0, 1, 2, 3].map((i) => (
+      <Bar key={i} w={`${size}px`} h={Math.round(size * 0.86)} dome />
+    ))}
+  </span>
+)
+
+/** kind: 'list' (orders), 'shop' (product cells), 'order' (one order), 'form' (a slab with fields), 'totals' (sums). */
 export function Skeleton({ kind = 'list', rows = 4 }) {
   let body
   if (kind === 'shop') {
     body = (
       <>
-        <div className="sk-chips">
-          <Bar w="90px" h={32} />
-          <Bar w="80px" h={32} />
-          <Bar w="110px" h={32} />
+        <div className="sk-shop-head">
+          <Bar w="64px" h={64} />
+          <span>
+            <Bar w="70%" h={32} />
+            <Bar w="50%" />
+          </span>
         </div>
         <div className="goods">
           {Array.from({ length: rows }, (_, i) => (
-            <div className="card sk-card" key={i}>
-              <Bar h={110} />
-              <Bar w="60%" h={20} />
-              <Bar w="90%" />
-              <Bar w="35%" h={22} />
-              <Bar h={44} />
+            <div className="good sk-cell" key={i}>
+              <span className="sk sk-photo" />
+              <Bar w="70%" h={16} />
+              <Bar w="35%" h={20} />
+              <Bar h={40} />
             </div>
           ))}
         </div>
@@ -285,17 +462,17 @@ export function Skeleton({ kind = 'list', rows = 4 }) {
     body = (
       <div className="split">
         <div className="card sk-card">
-          <Bar w="30%" h={22} />
+          <SkDomes size={26} />
+          <Bar w="70%" h={26} />
           <Bar />
-          <Bar />
-          <Bar w="70%" />
-          <Bar w="50%" h={26} />
+          <Bar w="60%" />
+          <Bar w="40%" h={48} />
         </div>
         <div className="card sk-card">
           <Bar w="40%" h={20} />
-          <Bar w="70%" />
-          <Bar w="55%" />
-          <Bar h={48} />
+          <Bar />
+          <Bar w="80%" />
+          <Bar w="50%" h={28} />
         </div>
       </div>
     )
@@ -305,7 +482,7 @@ export function Skeleton({ kind = 'list', rows = 4 }) {
       <div className="sk-totals">
         <Bar />
         <Bar />
-        <Bar w="60%" h={24} />
+        <Bar w="60%" h={28} />
       </div>
     )
   } else if (kind === 'form') {
@@ -325,11 +502,12 @@ export function Skeleton({ kind = 'list', rows = 4 }) {
       <ul className="order-list">
         {Array.from({ length: rows }, (_, i) => (
           <li key={i} className="card sk-row">
-            <span>
+            <span className="sk-row-main">
+              <SkDomes />
               <Bar w="55%" h={18} />
-              <Bar w="35%" />
+              <Bar w="40%" />
             </span>
-            <Bar w="70px" h={24} />
+            <Bar w="64px" h={26} />
           </li>
         ))}
       </ul>
@@ -346,7 +524,11 @@ export function Skeleton({ kind = 'list', rows = 4 }) {
 /** A whole page while its code or its data loads. */
 export const PageSkeleton = ({ kind, title }) => (
   <Page title={title}>
-    {!title && <Bar w="45%" h={34} />}
+    {!title && (
+      <div className="page-head" aria-hidden="true">
+        <Bar w="min(60%, 360px)" h={38} />
+      </div>
+    )}
     <Skeleton kind={kind} />
   </Page>
 )
@@ -380,22 +562,5 @@ export function VerifyEmail() {
         </button>
       )}
     </Notice>
-  )
-}
-
-/** The pages of one shop in the panel. Staff see only orders and products. */
-export function ShopTabs({ slug }) {
-  const { user } = useAuth()
-  const shop = user.shops.find((s) => s.slug === slug)
-  const owner = shop?.role === 'owner'
-  return (
-    <nav className="tabs" aria-label={`Dyqani ${shop?.name ?? slug}`}>
-      <NavLink to="/paneli" end>
-        Porositë
-      </NavLink>
-      <NavLink to={`/paneli/${slug}/produktet`}>Produktet</NavLink>
-      {owner && <NavLink to={`/paneli/${slug}/nisja`}>{shop.status === 'draft' ? 'Hapat' : 'Rregullimet'}</NavLink>}
-      {owner && shop.status !== 'draft' && <NavLink to={`/paneli/${slug}/ndaj`}>Ndaje</NavLink>}
-    </nav>
   )
 }

@@ -1,174 +1,248 @@
-// Landing page.
-// Copy and colours follow docs/brand-book.md; pitch and price come from docs/business.md.
+// Landing page. Voice: docs/brand-book.md. Pitch and price: docs/business.md.
 import { Link } from 'react-router'
 import { homeOf, useAuth } from './auth.jsx'
+import { Icon } from './icons.jsx'
 import { Logo, StallMark } from './Logo.jsx'
+import { Dome, Shell } from './ui.jsx'
 
-// Decorative preview of a shop on a phone, with an order alert. Not a real screen.
-function PhonePreview() {
+// Drawn products for the phone below. An illustration, not a real shop.
+const GOODS = [
+  {
+    name: 'Bluzë liri',
+    price: '12 €',
+    art: (
+      <>
+        <rect width="100" height="100" fill="#ece5da" />
+        <path d="M33 27 44 21q6 7 12 0l11 6 11 15-9 6-3-4v37H35V44l-3 4-9-6z" fill="#fbfaf7" stroke="#1c1c1a" strokeWidth="2" strokeLinejoin="round" />
+        <path d="M44 21q6 9 12 0" fill="none" stroke="#1c1c1a" strokeWidth="2" />
+      </>
+    ),
+  },
+  {
+    name: 'Fustan vere',
+    price: '29 €',
+    art: (
+      <>
+        <rect width="100" height="100" fill="#dcebe5" />
+        <path d="M42 18v8l-3 8 4 6-17 42h48L57 40l4-6-3-8v-8" fill="#f2a541" stroke="#1c1c1a" strokeWidth="2" strokeLinejoin="round" />
+        <path d="M39 34h22" stroke="#1c1c1a" strokeWidth="2" />
+      </>
+    ),
+  },
+  {
+    name: 'Çantë dore',
+    price: '18 €',
+    art: (
+      <>
+        <rect width="100" height="100" fill="#f5e2dc" />
+        <path d="M38 44v-6a12 12 0 0 1 24 0v6" fill="none" stroke="#1c1c1a" strokeWidth="2.5" />
+        <path d="M24 44h52l-5 34H29z" fill="#b8432a" stroke="#1c1c1a" strokeWidth="2" strokeLinejoin="round" />
+        <path d="M44 56h12" stroke="#fbfaf7" strokeWidth="2.5" strokeLinecap="round" />
+      </>
+    ),
+  },
+  {
+    name: 'Shall',
+    price: '9 €',
+    art: (
+      <>
+        <rect width="100" height="100" fill="#e2dfd8" />
+        <path d="m30 22 22 4-4 44-20-4z" fill="#1c1c1a" />
+        <path d="m52 26 18 6-6 46-16-8z" fill="#45433e" />
+        <path d="m31 34 19 4M30 46l19 3M29 58l19 3" stroke="#f2a541" strokeWidth="3" />
+        <path d="M30 68l-2 8M35 69l-2 8M40 70l-2 8M45 71l-2 8" stroke="#1c1c1a" strokeWidth="1.5" />
+      </>
+    ),
+  },
+]
+
+// A Tezga shop on a phone, with an order arriving. Decorative: everything it shows is said in words on the page.
+function Demo() {
   return (
-    <div className="preview" aria-hidden="true">
-      <div className="phone">
-        <div className="phone-notch" />
-        <div className="shop-head">
-          <span className="shop-avatar">E</span>
-          <div>
-            <div className="shop-name">Butiku Era</div>
-            <div className="shop-url">era.tezga.shop</div>
+    <div className="demo" aria-hidden="true">
+      <div className="demo-phone">
+        <div className="demo-screen">
+          <div className="demo-bar">
+            <span className="logo">
+              <StallMark size={24} />
+              <span className="wordmark">tezga</span>
+            </span>
+            <span className="demo-cart">
+              <Icon name="bag" />
+              <span className="count-dot">2</span>
+            </span>
           </div>
-          <span className="lang-pill">SQ · MK · EN</span>
+          <div className="demo-shop">
+            <span className="demo-logo">E</span>
+            <span>
+              <strong>Butiku Era</strong>
+              <small>butiku-era.tezga.shop</small>
+            </span>
+          </div>
+          <div className="demo-grid">
+            {GOODS.map((g) => (
+              <div className="demo-cell" key={g.name}>
+                <svg viewBox="0 0 100 100" width="100" height="100">
+                  {g.art}
+                </svg>
+                <b>{g.name}</b>
+                <span>{g.price}</span>
+              </div>
+            ))}
+          </div>
+          <div className="demo-total">
+            Shporta · 2 copë · 41 €<em>Porosit</em>
+          </div>
         </div>
-        <div className="products">
-          <div className="product">
-            <div className="product-img img-a" />
-            <div className="product-name">Bluzë liri</div>
-            <div className="product-price">12 €</div>
-          </div>
-          <div className="product">
-            <div className="product-img img-b" />
-            <div className="product-name">Fustan vere</div>
-            <div className="product-price">29 €</div>
-          </div>
-          <div className="product">
-            <div className="product-img img-c" />
-            <div className="product-name">Çantë dore</div>
-            <div className="product-price">18 €</div>
-          </div>
-          <div className="product">
-            <div className="product-img img-d" />
-            <div className="product-name">Shall</div>
-            <div className="product-price">9 €</div>
-          </div>
-        </div>
-        <div className="order-bar">Porosit · paguaj në dorëzim</div>
       </div>
-
-      <div className="toast">
-        <StallMark size={28} />
-        <div>
-          <div className="toast-title">Ke porosi të re · TZ-1042</div>
-          <div className="toast-body">2 bluza, 24 €, Tetovë. Thirre klientin sot.</div>
-        </div>
+      <div className="demo-alert">
+        <StallMark size={30} />
+        <strong>Ke porosi të re · TZ-1042</strong>
+        <span>2 bluza, 24 €, Tetovë. Thirre klientin sot.</span>
       </div>
     </div>
   )
 }
 
-const features = [
-  {
-    icon: 'Aa',
-    title: 'Në gjuhën tënde',
-    text: 'Shqip, maqedonisht dhe anglisht. Klienti zgjedh vetë gjuhën.',
-  },
-  {
-    icon: '€',
-    title: 'Pagesë në dorëzim',
-    text: 'Çmimi që sheh klienti është ai që paguan te dera. Dërgesa llogaritet sipas qytetit.',
-  },
-  {
-    icon: '✓',
-    title: 'Porosia në telefon',
-    text: 'Çdo porosi të vjen menjëherë në Telegram. Asgjë nuk humbet më në DM.',
-  },
-]
-
 export default function App() {
-  const { user, signOut } = useAuth()
+  const { user } = useAuth()
+  const start = user && user.role !== 'customer' ? homeOf(user) : '/hap-dyqan'
+  const top = (
+    <>
+      {import.meta.env.DEV && (
+        <Link className="shell-link" to="/ai-test">
+          AI test
+        </Link>
+      )}
+      {user && user.role !== 'customer' && (
+        <Link className="shell-link" to={homeOf(user)}>
+          {user.role === 'admin' ? 'Admin' : 'Paneli'}
+        </Link>
+      )}
+    </>
+  )
+
   return (
     <>
-      <div className="awning" aria-hidden="true" />
-
-      <div className="page">
-        <header className="top">
-          <Logo />
-          <div className="top-actions">
-            {/* Internal tool: shown only in development, never in the public build */}
-            {import.meta.env.DEV && (
-              <Link className="badge badge-link" to="/ai-test">
-                AI test · API key
+      <Shell user={user} top={top} plain />
+      <main className="page-main landing">
+        <section className="hero" aria-labelledby="tagline">
+          <div>
+            <h1 className="tagline" id="tagline">
+              Dyqani yt online, <span className="accent">sot.</span>
+            </h1>
+            <p className="pitch">
+              Tezga i jep dyqanit tënd të vogël faqen e vet online, në shqip, maqedonisht dhe anglisht, brenda një dite.
+              Klientët porosisin me pagesë në dorëzim, dhe çdo porosi të vjen direkt në telefon, në vend që të humbet në DM.
+            </p>
+            <div className="cta-row">
+              <Link className="cta" to={start}>
+                Hap dyqanin
+                <Icon name="right" />
               </Link>
-            )}
-            {user ? (
-              <>
-                <Link className="badge badge-link" to={homeOf(user)}>
-                  {user.name}
-                </Link>
-                <button type="button" className="link-btn" onClick={() => signOut().catch(() => window.location.reload())}>
-                  Dil
-                </button>
-              </>
-            ) : (
-              <>
-                <Link className="badge badge-link" to="/kycu">
-                  Kyçu
-                </Link>
-                <Link className="badge badge-link" to="/regjistrohu">
-                  Regjistrohu
-                </Link>
-              </>
-            )}
-          </div>
-        </header>
-
-        <main>
-          <section className="hero">
-            <div className="hero-text">
-              <p className="eyebrow">Për dyqanet në Instagram dhe WhatsApp</p>
-              <h1 className="tagline">
-                Dyqani yt online, <span className="accent">sot.</span>
-              </h1>
-
-              <p className="pitch">
-                Tezga i jep dyqanit tënd të vogël faqen e vet online, në shqip,
-                maqedonisht dhe anglisht, brenda një dite. Klientët porosisin me
-                pagesë në dorëzim, dhe çdo porosi të vjen direkt në telefon në vend
-                që të humbet në DM.
-              </p>
-
-              <div className="cta-row">
-                <Link className="cta" to={user && user.role !== 'customer' ? homeOf(user) : '/hap-dyqan'}>
-                  Hap dyqanin
-                </Link>
-                <span className="soon">14 ditë falas, pa kartelë</span>
-              </div>
-
-              <ul className="other-langs" aria-label="Slogani në gjuhët e tjera">
-                <li lang="mk">Твојата продавница онлајн, денес.</li>
-                <li lang="en">Your shop online, today.</li>
-              </ul>
+              <span className="cta-note">14 ditë falas, pa kartelë</span>
             </div>
+            <ul className="other-langs" aria-label="Slogani në gjuhët e tjera">
+              <li lang="mk">
+                <b>MK</b> Твојата продавница онлајн, денес.
+              </li>
+              <li lang="en">
+                <b>EN</b> Your shop online, today.
+              </li>
+            </ul>
+          </div>
+          <Demo />
+        </section>
 
-            <PhonePreview />
-          </section>
+        <section className="how-band" aria-labelledby="how-title">
+          <h2 className="section-title" id="how-title">
+            Nga DM-të te porositë, në tre hapa.
+          </h2>
+          <ol className="dome-line">
+            <li>
+              <Dome state="done" />
+              <h3>Hap dyqanin</h3>
+              <p>Emri, logoja, çmimet e dërgesës dhe produktet e para. Gati brenda një dite.</p>
+            </li>
+            <li>
+              <Dome state="done" />
+              <h3>Ndaje linkun</h3>
+              <p>Në bio të Instagram-it dhe në statusin e WhatsApp-it. Teksti të vjen gati.</p>
+            </li>
+            <li>
+              <Dome state="now" />
+              <h3>Konfirmo porositë</h3>
+              <p>Çdo porosi të vjen në telefon. E thërret klientin, e konfirmon, ia jep korrierit.</p>
+            </li>
+          </ol>
+        </section>
 
-          <section className="features" aria-label="Pse Tezga">
-            {features.map((f) => (
-              <article className="feature" key={f.title}>
-                <span className="feature-icon" aria-hidden="true">
-                  {f.icon}
-                </span>
-                <h2>{f.title}</h2>
-                <p>{f.text}</p>
-              </article>
-            ))}
-          </section>
+        <section className="proof" aria-label="Si punon">
+          <article className="card">
+            <h3>Porosia të vjen në telefon</h3>
+            <p>Në Telegram dhe me email, sapo klienti shtyp Porosit. Asgjë nuk humbet më në DM.</p>
+            <div className="message">
+              <small>
+                <StallMark size={18} /> Tezga · tani
+              </small>
+              <p>Ke porosi të re: 2 bluza, 24 €, Tetovë. Thirre klientin sot.</p>
+            </div>
+          </article>
+          <article className="card">
+            <h3>Çmimi që sheh është çmimi që paguan</h3>
+            <p>Ti cakton dërgesën për çdo qytet. Klienti e sheh totalin para se të porosisë, dhe paguan te dera.</p>
+            <dl className="city-prices">
+              <div>
+                <dt>Prishtinë</dt>
+                <dd>2 €</dd>
+              </div>
+              <div>
+                <dt>Prizren</dt>
+                <dd>3 €</dd>
+              </div>
+              <div>
+                <dt>Qytetet e tjera</dt>
+                <dd>4 €</dd>
+              </div>
+              <div>
+                <dt>Dërgesa falas nga</dt>
+                <dd>40 €</dd>
+              </div>
+            </dl>
+            <p className="example-note">Shembull. Çmimet i vendos ti.</p>
+          </article>
+        </section>
 
-          <section className="price-strip" aria-label="Çmimi">
-            <span>
-              <strong>15 €</strong> në muaj
-            </span>
-            <span className="dot" aria-hidden="true" />
-            <span>Pa komision për porosi</span>
-            <span className="dot" aria-hidden="true" />
-            <span>14 ditë falas</span>
-          </section>
-        </main>
+        <section className="price-slab" aria-label="Çmimi">
+          <p className="price-big">
+            15 €<small>në muaj, ose 150 € në vit</small>
+          </p>
+          <ul className="price-facts">
+            <li>
+              <Icon name="check" />
+              Pa komision për porosi
+            </li>
+            <li>
+              <Icon name="check" />
+              14 ditë falas, pa kartelë
+            </li>
+            <li>
+              <Icon name="check" />
+              Shqip, maqedonisht dhe anglisht
+            </li>
+          </ul>
+          <Link className="cta" to={start}>
+            Hap dyqanin
+          </Link>
+        </section>
+      </main>
 
-        <footer className="bottom">
-          <Logo />
+      <footer className="site-foot">
+        <div className="site-foot-in">
+          <Logo size={28} />
           <span>Prishtinë · Prizren · Shkup · Tetovë · Gostivar</span>
-        </footer>
-      </div>
+        </div>
+      </footer>
     </>
   )
 }

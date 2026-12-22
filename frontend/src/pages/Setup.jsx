@@ -7,7 +7,8 @@ import { useAuth } from '../auth.jsx'
 import { day, moneyInput, parseMoney } from '../format.js'
 import { shrinkImage } from '../image.js'
 import { useLoad } from '../hooks.js'
-import { ErrorBox, Field, Notice, Page, ShopTabs, Skeleton, VerifyEmail } from '../ui.jsx'
+import { Icon } from '../icons.jsx'
+import { Dome, ErrorBox, Field, Notice, Page, Skeleton, Steps, VerifyEmail } from '../ui.jsx'
 
 const ProductForm = lazy(() => import('./ProductForm.jsx'))
 
@@ -47,24 +48,18 @@ function SetupOf({ slug }) {
   const props = { shop, slug, onSaved: setFresh, next: () => go(at + 1) }
 
   return (
-    <Page title={shop.status === 'draft' ? `Hape ${shop.name}` : shop.name}>
-      <ShopTabs slug={slug} />
+    <Page
+      title={shop.status === 'draft' ? `Hape ${shop.name}` : shop.name}
+      sub={shop.status === 'draft' ? 'Pesë hapa, pastaj dyqani është online. Mund të kthehesh te secili.' : `${shop.slug}.tezga.shop`}
+    >
       <VerifyEmail />
-      <ol className="steps wizard" aria-label="Hapat e dyqanit">
-        {STEPS.map((name, i) => {
-          const done = [shop.checklist.logo, shop.checklist.delivery, shop.checklist.products, shop.checklist.telegram, shop.checklist.published][i]
-          return (
-            <li key={name} className={done ? 'done' : undefined} aria-current={i + 1 === at ? 'step' : undefined}>
-              <button type="button" onClick={() => go(i + 1)}>
-                <span className="step-no" aria-hidden="true">
-                  {done ? '✓' : i + 1}
-                </span>
-                {name}
-              </button>
-            </li>
-          )
-        })}
-      </ol>
+      <Steps
+        at={at}
+        names={STEPS}
+        label="Hapat e dyqanit"
+        done={[shop.checklist.logo, shop.checklist.delivery, shop.checklist.products, shop.checklist.telegram, shop.checklist.published]}
+        onPick={go}
+      />
       <div className="wizard-step appear" key={at}>
         {at === 1 && <LogoStep {...props} />}
         {at === 2 && <DeliveryStep {...props} />}
@@ -79,7 +74,8 @@ function SetupOf({ slug }) {
 function Next({ onClick, label = 'Vazhdo', busy }) {
   return (
     <button type="button" className="btn" disabled={busy} onClick={onClick}>
-      {label} →
+      {label}
+      <Icon name="right" />
     </button>
   )
 }
@@ -110,7 +106,10 @@ function LogoStep({ shop, slug, onSaved, next }) {
           {shop.logo_url ? <img src={shop.logo_url} alt="" width="96" height="96" /> : <span>{shop.name[0]}</span>}
         </div>
         <div className="field">
-          <label htmlFor="f-logo">{shop.logo_url ? 'Ndrysho logon' : 'Zgjidh logon'}</label>
+          <label htmlFor="f-logo">
+            <Icon name="camera" />
+            {shop.logo_url ? 'Ndrysho logon' : 'Zgjidh logon'}
+          </label>
           <input id="f-logo" type="file" accept="image/jpeg,image/png,image/webp" disabled={state.busy} onChange={pick} />
           <p className={state.error ? 'field-error' : 'field-hint'}>{state.error ?? (state.busy ? 'Duke e ngarkuar…' : 'JPEG, PNG ose WebP.')}</p>
         </div>
@@ -358,8 +357,9 @@ function PublishStep({ shop, slug, onSaved }) {
       <ul className="checklist">
         {items.map(([done, label, needed]) => (
           <li key={label} className={done ? 'done' : needed ? 'needed' : undefined}>
-            {done ? '✓' : needed ? '!' : '·'} {label}
-            {!done && !needed && <small> (mund ta bësh më vonë)</small>}
+            <Dome state={done ? 'done' : undefined} />
+            <span>{label}</span>
+            {!done && (needed ? <small>duhet</small> : <small>mund ta bësh më vonë</small>)}
           </li>
         ))}
       </ul>

@@ -20,13 +20,15 @@ export default function EmailConfirmed() {
   return (
     <Page title={failed ? 'Lidhja nuk punoi' : 'Email-i u konfirmua'}>
       {failed ? (
-        <>
-          <p>Lidhja ka skaduar (vlen 1 orë) ose është përdorur tashmë.</p>
+        <section className="card narrow-wide appear">
+          <p className="lead">Lidhja ka skaduar (vlen 1 orë) ose është përdorur tashmë.</p>
           {user ? <VerifyEmail /> : <p>Kyçu dhe dërgoje prapë nga paneli.</p>}
-          <Link className="btn small" to={to}>
-            Vazhdo
-          </Link>
-        </>
+          <div className="actions">
+            <Link className="btn small" to={to}>
+              Vazhdo
+            </Link>
+          </div>
+        </section>
       ) : (
         <Empty title="Faleminderit! Email-i yt është konfirmuar.">
           <p>{next ? 'Tani mund ta publikosh dyqanin kur të jesh gati.' : 'Gjithçka është në rregull.'}</p>

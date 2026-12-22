@@ -1,10 +1,11 @@
 // Flow 2, step 3: the orders of the shops where this owner or staff member works, filtered by status.
-// Also the way into each shop's products and settings, and the reminder to finish a draft shop.
+// The first thing on the screen is how many new orders wait. Products, settings and sharing are in the tab bar.
 import { Link, useSearchParams } from 'react-router'
 import { useAuth } from '../auth.jsx'
 import { dateTime, money } from '../format.js'
 import { useLoad } from '../hooks.js'
-import { Empty, ErrorBox, Notice, Page, Skeleton, Status } from '../ui.jsx'
+import { Icon } from '../icons.jsx'
+import { Empty, ErrorBox, Notice, OrderRow, Page, Skeleton } from '../ui.jsx'
 
 const FILTERS = [
   [null, 'Të gjitha'],
@@ -16,50 +17,81 @@ const FILTERS = [
   ['returned', 'Të kthyera'],
 ]
 
+function Headline({ fresh }) {
+  if (fresh === undefined) return 'Porositë'
+  if (fresh === 0) return 'S’ke porosi të reja'
+  return (
+    <>
+      Ke <span className="hot">{fresh}</span> {fresh === 1 ? 'porosi të re' : 'porosi të reja'}
+    </>
+  )
+}
+
 export default function Panel() {
   const { user } = useAuth()
   const [params, setParams] = useSearchParams()
   const status = params.get('statusi')
   const { data, error, reload } = useLoad(`/shop/orders${status ? `?status=${encodeURIComponent(status)}` : ''}`)
   const counts = data?.summary.counts
-  const fresh = counts?.new ?? 0
+  const fresh = counts ? (counts.new ?? 0) : undefined
   const drafts = user.shops.filter((s) => s.status === 'draft' && s.role === 'owner')
+  const sales = data?.summary.sales_this_month ?? []
+
+  const sub = (
+    <>
+      {fresh > 0 ? (fresh === 1 ? 'Thirre klientin sot. ' : 'Thirri klientët sot. ') : ''}
+      {sales.length > 0 && (
+        <>
+          Këtë muaj:{' '}
+          {sales.map((s, i) => (
+            <span key={s.currency}>
+              {i > 0 && ' · '}
+              <strong className="money">{money(s.total, s.currency)}</strong> nga {s.orders} porosi
+            </span>
+          ))}
+        </>
+      )}
+    </>
+  )
 
   return (
-    <Page title={user.shops.map((s) => s.name).join(', ')}>
+    <Page
+      title={<Headline fresh={fresh} />}
+      sub={sub}
+      actions={
+        <button type="button" className="icon-btn" onClick={reload} aria-label="Rifresko porositë" title="Rifresko">
+          <Icon name="refresh" />
+        </button>
+      }
+    >
       {drafts.map((s) => (
         <Notice kind="info" key={s.slug}>
-          <strong>{s.name} ende s’është publikuar.</strong>{' '}
-          <Link to={`/paneli/${s.slug}/nisja`}>Vazhdo hapat →</Link>
+          <p>
+            <strong>{s.name} ende s’është publikuar.</strong> Klientët s’e shohin derisa ta publikosh.
+          </p>
+          <Link className="btn small" to={`/paneli/${s.slug}/nisja`}>
+            Vazhdo hapat
+            <Icon name="right" />
+          </Link>
         </Notice>
       ))}
 
-      <ul className="shop-cards">
-        {user.shops.map((s) => (
-          <li key={s.slug} className="card">
-            <strong>{s.name}</strong>
-            <small>{s.status === 'draft' ? 'pa publikuar' : `${s.slug}.tezga.shop`}</small>
-            <span className="actions">
-              <Link to={`/paneli/${s.slug}/produktet`}>Produktet</Link>
-              {s.role === 'owner' && <Link to={`/paneli/${s.slug}/nisja`}>{s.status === 'draft' ? 'Hapat' : 'Rregullimet'}</Link>}
-              {s.role === 'owner' && s.status !== 'draft' && <Link to={`/paneli/${s.slug}/ndaj`}>Ndaje</Link>}
-            </span>
-          </li>
-        ))}
-      </ul>
-
-      {data?.summary.sales_this_month.length > 0 && (
-        <p className="sales appear">
-          Shitje këtë muaj:{' '}
-          {data.summary.sales_this_month.map((s) => (
-            <strong key={s.currency}>
-              {money(s.total, s.currency)} <small>({s.orders} porosi)</small>
-            </strong>
+      {user.shops.length > 1 && (
+        <ul className="shop-list" aria-label="Dyqanet e tua">
+          {user.shops.map((s) => (
+            <li key={s.slug}>
+              <strong>{s.name}</strong>
+              <small>{s.status === 'draft' ? 'pa publikuar' : `${s.slug}.tezga.shop`}</small>
+              <span className="actions">
+                <Link to={`/paneli/${s.slug}/produktet`}>Produktet</Link>
+                {s.role === 'owner' && <Link to={`/paneli/${s.slug}/nisja`}>{s.status === 'draft' ? 'Hapat' : 'Dyqani'}</Link>}
+              </span>
+            </li>
           ))}
-        </p>
+        </ul>
       )}
 
-      <div className="chips filters" role="group" aria-label="Statusi">
+      <div className="chips filters" role="group" aria-label="Shfaq porositë">
         {FILTERS.map(([value, label]) => (
           <button
             key={label}
@@ -68,7 +100,13 @@ export default function Panel() {
             onClick={() => setParams(value ? { statusi: value } : {}, { replace: true })}
           >
             {label}
-            {value && counts?.[value] > 0 && <span className="count"><span className="visually-hidden">(</span>{counts[value]}<span className="visually-hidden"> porosi)</span></span>}
+            {value && counts?.[value] > 0 && (
+              <span className="count">
+                <span className="visually-hidden">(</span>
+                {counts[value]}
+                <span className="visually-hidden"> porosi)</span>
+              </span>
+            )}
           </button>
         ))}
       </div>
@@ -82,36 +120,22 @@ export default function Panel() {
           {!status && <p>Ndaje linkun e dyqanit në Instagram dhe WhatsApp. Porositë dalin këtu.</p>}
         </Empty>
       ) : (
-        <>
-          <div className="bar">
-            <p className="lead">
-              {fresh === 0 && 'S’ke porosi të reja.'}
-              {fresh === 1 && 'Ke 1 porosi të re. Thirre klientin sot.'}
-              {fresh > 1 && `Ke ${fresh} porosi të reja. Thirri klientët sot.`}
-            </p>
-            <button type="button" className="btn small plain" onClick={reload}>
-              Rifresko
-            </button>
-          </div>
-          <ul className="order-list">
-            {data.orders.map((o) => (
-              <li key={o.id} className="appear">
-                <Link className="card" to={`/paneli/porosite/${o.id}`}>
-                  <span>
-                    <strong>{o.number}</strong> · {o.first_name} {o.last_name}, {o.city}
-                    <small>
-                      {user.shops.length > 1 && `${o.shop_name} · `}
-                      {dateTime(o.created_at)} · {o.item_count} copë
-                    </small>
-                  </span>
-                  <span className="order-right">
-                    {money(o.total, o.currency)} <Status value={o.status} />
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </>
+        <ul className="order-list">
+          {data.orders.map((o) => (
+            <OrderRow
+              key={o.id}
+              to={`/paneli/porosite/${o.id}`}
+              order={o}
+              highlight={o.status === 'new'}
+              title={
+                <span className="who">
+                  {o.first_name} {o.last_name} · {o.city}
+                </span>
+              }
+              meta={`${user.shops.length > 1 ? `${o.shop_name} · ` : ''}${dateTime(o.created_at)} · ${o.item_count} copë`}
+            />
+          ))}
+        </ul>
       )}
     </Page>
   )

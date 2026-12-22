@@ -1,8 +1,9 @@
 // Internal page: /ai-test. Tests how fast (and how cheaply) a Claude model reads a
 // seller's product notes and writes a description in sq/mk/en.
-// Not a shop feature: v1 ships no AI to sellers or customers (docs/rules-and-flows.md).
+// Not a shop feature: the AI that sellers use is the product description in ProductForm.jsx (backend/src/ai-describe.js).
 import { useEffect, useRef, useState } from 'react'
 import { useAuth } from './auth.jsx'
+import './lab.css'
 
 const SAMPLES = [
   {

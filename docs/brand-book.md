@@ -1,6 +1,8 @@
-# Tezga: Brand book v1
+# Tezga: Brand book v2
 
 ![Tezga brand board](brand/brand-board.svg)
+
+> The board is from v1 (November 2026). Its logo, name and taglines still hold; its screen colours and fonts were replaced in December 2026: see **Look**, **Colours** and **Fonts** below.
 
 ## Name
 
@@ -37,25 +39,46 @@ Files in [`brand/`](brand/):
 
 > Note: the wordmark in the SVGs uses live text (Space Grotesk, falling back to Inter or Arial). Before printing anything, convert the text to outlines in Figma or Inkscape.
 
+## Look: "Concrete and dome" (v2, 22 Dec 2026)
+
+The app's screens were redesigned in December 2026. The name, the logo and its awning colours did not change; the colours and fonts of the screens did. The idea comes from the modernist buildings of our two capitals: the National Library in Prishtina and the Post Office in Skopje. Grey concrete as the calm ground, a slab for each thing, one warm brick colour for the one thing to do now, and the **dome** as the one shape that comes back.
+
+- **Light only.** People use Tezga on a phone, in a shop or at home, by day and in the evening. The old dark look felt heavy, so there is no dark mode.
+- **The dome** is an order's progress: one small dome per step (new → confirmed → shipped → completed), filled when done, drawn in outline when it is the step now, dashed when the order stopped. The same dome marks the steps of a form, an empty list and the shape of a page while it loads.
+- **One white slab per screen** for what needs action now (the new order, the form to fill). Everything else sits on the grey slab.
+- **Shapes:** slabs have 16 px corners, buttons and fields 12 px. Buttons and fields are at least 48 px high.
+- **Products** sit in a grid of whole cells on thin lines, edge to edge on a phone, like a shop window.
+- **Motion** is short (under 0.3 s) and off when the phone asks for less motion.
+
 ## Colours
 
 | Swatch | Name | Hex | Use |
 |---|---|---|---|
-| 🟧 | **Tezga Terracotta** | `#E4572E` | Primary: buttons, links, the "Order" call to action |
-| ⬛ | **Night Ink** | `#1B2430` | Text, dark-mode background |
-| ⬜ | **Market Cream** | `#FFF6EC` | Light backgrounds, cards |
-| 🟨 | Awning Amber (accent only) | `#F2A541` | Logo stripes, "New" / "Sale" badges, never body text |
+| ⬜ | **Concrete** | `#E7E5E0` | The page |
+| ⬜ | **Slab** | `#F6F5F2` | Cards, lists, the shop's product cells |
+| ⬜ | **White** | `#FFFFFF` | Only what needs action now |
+| ⬛ | **Ink** | `#1C1C1A` | Text, the top bar, the seller's tab bar |
+| 🟥 | **Brick** | `#B8432A` | The one main button on a screen; brick text uses `#9A3720` |
+| 🟨 | **Awning Amber** | `#F2A541` | "New" orders and the tick on the active tab, never body text |
+| 🟩 | **Patina** | `#2F6B5B` | Done, saved, completed |
 
-Contrast: Night Ink on Market Cream passes WCAG AAA. White text on Terracotta is fine for **large/bold** button labels only; for small text on terracotta use Night Ink.
+Secondary text is `#45433E` (7.9:1 on concrete), hints `#64615B` (4.9:1). White on Brick is 5.4:1, so button labels of any size pass WCAG AA.
+
+**The logo keeps its own colours** (Tezga Terracotta `#E4572E` + Awning Amber `#F2A541`): they are only used in the logo, never in the screens.
 
 ## Fonts
 
 | Font | Use | Why |
 |---|---|---|
-| **Space Grotesk** (700) | Logo, headings | Friendly and a bit technical; already used in the Nkonlinestore code |
-| **Inter** (400/600) | Body, UI, prices | Very readable on phones; full support for **ë, ç** and **Cyrillic** (Macedonian) |
+| **Space Grotesk** (700) | The wordmark *tezga* only | Part of the logo, unchanged |
+| **Geologica** (variable) | Headings, prices, totals, numbers | Geometric and firm like the buildings above; numbers read well at large sizes |
+| **Onest** (variable) | Body, forms, buttons | Calm and very readable on phones |
 
-Both are free (Google Fonts / OFL) and are self-hosted as `.woff2` files.
+All three are free (OFL), support **ë, ç** and **Cyrillic** (Macedonian), and are self-hosted as `.woff2` files (`@fontsource`). Prices use tabular numbers so they line up.
+
+## Icons
+
+Simple line icons, 24 px, 2 px stroke, drawn for Tezga in `frontend/src/icons.jsx`. No emoji or special characters as icons in the app.
 
 ## Tone of voice: **Direct · Warm · Local**
 

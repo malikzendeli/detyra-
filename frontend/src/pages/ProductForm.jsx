@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { patch, post, stream, upload } from '../api.js'
 import { currencySign, moneyInput, parseMoney } from '../format.js'
 import { shrinkImage } from '../image.js'
+import { Icon } from '../icons.jsx'
 import { Field, Notice } from '../ui.jsx'
 
 const empty = { name_sq: '', price: '', stock: '1', description_sq: '', description_mk: '', description_en: '' }
@@ -106,10 +107,13 @@ export default function ProductForm({ slug, currency, product, onSaved, onCancel
 
       <div className="photo-pick">
         <div className="photo-preview" aria-hidden="true">
-          {photo || product?.image ? <img src={photo?.url ?? product.image} alt="" width="96" height="96" /> : <span>📷</span>}
+          {photo || product?.image ? <img src={photo?.url ?? product.image} alt="" width="96" height="96" /> : <Icon name="camera" />}
         </div>
         <div className="field">
-          <label htmlFor="f-photo">Foto</label>
+          <label htmlFor="f-photo">
+            <Icon name="camera" />
+            {photo || product?.image ? 'Ndrysho foton' : 'Zgjidh foton'}
+          </label>
           <input id="f-photo" type="file" accept="image/jpeg,image/png,image/webp,image/heic" onChange={pickPhoto} />
           <p className={errors.photo ? 'field-error' : 'field-hint'}>{errors.photo ?? 'E zvogëlojmë vetë para se ta dërgojmë.'}</p>
         </div>
@@ -222,7 +226,10 @@ function AiDraft({ slug, name, onAccept }) {
   const { step } = state
   return (
     <section className="ai-box" aria-labelledby="ai-title">
-      <h3 id="ai-title">Përshkrimi me AI</h3>
+      <h3 id="ai-title">
+        <Icon name="pen" />
+        Përshkrimi me AI
+      </h3>
       <Field
         as="textarea"
         label="Shënimet e tua"
@@ -235,7 +242,8 @@ function AiDraft({ slug, name, onAccept }) {
         onChange={(e) => setNotes(e.target.value)}
       />
       <div className="actions">
-        <button type="button" className="btn small" disabled={step === 'writing'} onClick={write}>
+        <button type="button" className="btn small ink" disabled={step === 'writing'} onClick={write}>
+          <Icon name="pen" />
           {step === 'writing' ? 'AI po shkruan…' : step === 'idle' ? 'Shkruaje me AI' : 'Shkruaje prapë'}
         </button>
         {step === 'writing' && (

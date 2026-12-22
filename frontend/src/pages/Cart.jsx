@@ -5,7 +5,8 @@ import { post } from '../api.js'
 import { useAuth } from '../auth.jsx'
 import { money } from '../format.js'
 import { useCart, useLoad, useQuote } from '../hooks.js'
-import { Empty, ErrorBox, Field, Notice, Page, Skeleton, Steps, Totals } from '../ui.jsx'
+import { Icon } from '../icons.jsx'
+import { CartLink, Empty, ErrorBox, Field, Page, Skeleton, Steps, Totals } from '../ui.jsx'
 
 export default function Cart() {
   const { slug } = useParams()
@@ -20,25 +21,29 @@ function CartOf({ slug }) {
   const [code, setCode] = useState('')
   const [couponError, setCouponError] = useState('')
   const [checking, setChecking] = useState(false)
+  const count = cart.items.reduce((sum, i) => sum + i.quantity, 0)
+  const top = <CartLink slug={slug} count={count} />
+  const back = { to: `/d/${slug}`, label: data ? `Te ${data.shop.name}` : 'Te dyqani' }
 
   if (error) {
     return (
-      <Page title="Shporta">
+      <Page title="Shporta" top={top} back={back}>
         <ErrorBox error={error} onRetry={reload} />
       </Page>
     )
   }
   if (!data) {
     return (
-      <Page title="Shporta">
+      <Page title="Shporta" top={top} back={back}>
         <Skeleton kind="order" />
       </Page>
     )
   }
   if (cart.items.length === 0) {
     return (
-      <Page title="Shporta">
+      <Page title="Shporta" top={top} back={back}>
         <Empty title="Shporta është bosh.">
+          <p>Zgjidh diçka në {data.shop.name} dhe shtyp Shto.</p>
           <Link className="btn small" to={`/d/${slug}`}>
             Shiko produktet
           </Link>
@@ -79,11 +84,8 @@ function CartOf({ slug }) {
   }
 
   return (
-    <Page title="Shporta">
+    <Page title="Shporta" top={top} back={back}>
       <Steps at={1} />
-      <p>
-        <Link to={`/d/${slug}`}>← Te {data.shop.name}</Link>
-      </p>
       <div className="split">
         <section className="card" aria-label="Produktet">
           <ul className="cart-lines">
@@ -94,43 +96,50 @@ function CartOf({ slug }) {
               const details = variant && [variant.size, variant.color, money(variant.price, currency)]
               return (
                 <li key={id}>
-                  <div>
+                  <span className="line-photo" aria-hidden="true">
+                    {product?.image ? <img src={product.image} alt="" width="56" height="56" loading="lazy" decoding="async" /> : name[0]}
+                  </span>
+                  <div className="line-name">
                     <strong>{name}</strong>
                     {details && <small>{details.filter(Boolean).join(' · ')}</small>}
                   </div>
-                  <span className="line-total">{variant && money(variant.price * quantity, currency)}</span>
-                  <div className="stepper">
-                    <button
-                      type="button"
-                      aria-label={`Më pak: ${name}`}
-                      disabled={quantity <= 1}
-                      onClick={() => setQuantity(id, quantity - 1)}
-                    >
-                      −
-                    </button>
-                    <span>{quantity}</span>
-                    <button
-                      type="button"
-                      aria-label={`Më shumë: ${name}`}
-                      disabled={!variant || quantity >= Math.min(variant.stock, 99)}
-                      onClick={() => setQuantity(id, quantity + 1)}
-                    >
-                      +
+                  <span className="line-total money">{variant && money(variant.price * quantity, currency)}</span>
+                  <div className="line-controls">
+                    <div className="stepper">
+                      <button
+                        type="button"
+                        aria-label={`Më pak: ${name}`}
+                        disabled={quantity <= 1}
+                        onClick={() => setQuantity(id, quantity - 1)}
+                      >
+                        <Icon name="minus" />
+                      </button>
+                      <span aria-live="polite">{quantity}</span>
+                      <button
+                        type="button"
+                        aria-label={`Më shumë: ${name}`}
+                        disabled={!variant || quantity >= Math.min(variant.stock, 99)}
+                        onClick={() => setQuantity(id, quantity + 1)}
+                      >
+                        <Icon name="plus" />
+                      </button>
+                    </div>
+                    <button type="button" className="link-btn" aria-label={`Hiqe: ${name}`} onClick={() => remove(id)}>
+                      Hiqe
                     </button>
                   </div>
-                  <button type="button" className="link-btn" aria-label={`Hiqe: ${name}`} onClick={() => remove(id)}>
-                    Hiqe
-                  </button>
                 </li>
               )
             })}
           </ul>
         </section>
 
-        <section className="card" aria-label="Çmimi">
+        <section className="card sticky-side summary" aria-label="Çmimi">
           {cart.coupon ? (
             <p className="coupon-on">
-              Kuponi <strong>{cart.coupon}</strong>
+              <span>
+                Kuponi <strong>{cart.coupon}</strong>
+              </span>
               <button type="button" className="link-btn" onClick={() => save({ ...cart, coupon: '' })}>
                 Hiqe kuponin
               </button>
@@ -163,14 +172,18 @@ function CartOf({ slug }) {
           ) : quote ? (
             <>
               <Totals of={quote} currency={currency} />
-              <Link className="btn" to={`/d/${slug}/porosit`}>
+              <Link className="btn wide" to={`/d/${slug}/porosit`}>
                 Vazhdo te adresa
+                <Icon name="right" />
               </Link>
             </>
           ) : (
             <Skeleton kind="totals" />
           )}
-          <Notice kind="info">Tani s’paguan asgjë. Paguan te dera, me para në dorë.</Notice>
+          <p className="pay-note">
+            <Icon name="cash" />
+            Tani s’paguan asgjë. Paguan te dera, me para në dorë.
+          </p>
         </section>
       </div>
     </Page>

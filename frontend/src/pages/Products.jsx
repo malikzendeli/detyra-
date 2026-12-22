@@ -4,7 +4,8 @@ import { useParams } from 'react-router'
 import { patch } from '../api.js'
 import { money } from '../format.js'
 import { useLoad } from '../hooks.js'
-import { Empty, ErrorBox, Notice, Page, ShopTabs, Skeleton } from '../ui.jsx'
+import { Icon } from '../icons.jsx'
+import { Empty, ErrorBox, Notice, Page, Skeleton } from '../ui.jsx'
 
 const ProductForm = lazy(() => import('./ProductForm.jsx'))
 
@@ -47,16 +48,34 @@ function ProductsOf({ slug }) {
     }
   }
 
+  const addButton = data && !adding && (
+    <button
+      type="button"
+      className="btn small"
+      onClick={() => {
+        setAdding(true)
+        setEditing(null)
+        setSaved('')
+      }}
+    >
+      <Icon name="plus" />
+      Shto produkt
+    </button>
+  )
+
   return (
-    <Page title="Produktet">
-      <ShopTabs slug={slug} />
+    <Page
+      title="Produktet"
+      actions={addButton}
+      sub={data && products.length > 0 ? `${products.filter((p) => p.is_active).length} në dyqan, ${products.filter((p) => !p.is_active).length} të fshehur` : undefined}
+    >
       {problem && <Notice>{problem}</Notice>}
       {saved && <Notice kind="ok">{saved}</Notice>}
       {!data ? (
         <Skeleton kind="list" />
       ) : (
         <>
-          {adding ? (
+          {adding && (
             <Suspense fallback={<Skeleton kind="form" />}>
               <ProductForm
                 slug={slug}
@@ -69,23 +88,19 @@ function ProductsOf({ slug }) {
                 onCancel={() => setAdding(false)}
               />
             </Suspense>
-          ) : (
-            <p>
-              <button type="button" className="btn small" onClick={() => { setAdding(true); setEditing(null); setSaved('') }}>
-                + Shto produkt
-              </button>
-            </p>
           )}
 
           {products.length === 0 ? (
-            <Empty title="Ende s’ke produkte.">
-              <p>Shto të parin: foto, emri, çmimi dhe sa copë ke.</p>
-            </Empty>
+            !adding && (
+              <Empty title="Ende s’ke produkte.">
+                <p>Shto të parin: foto, emri, çmimi dhe sa copë ke.</p>
+              </Empty>
+            )
           ) : (
             <ul className="product-list">
               {products.map((p) =>
                 editing === p.id ? (
-                  <li key={p.id}>
+                  <li key={p.id} className="product-editing">
                     <Suspense fallback={<Skeleton kind="form" />}>
                       <ProductForm
                         slug={slug}
@@ -100,25 +115,33 @@ function ProductsOf({ slug }) {
                     </Suspense>
                   </li>
                 ) : (
-                  <li key={p.id} className={`card product-row appear${p.is_active ? '' : ' hidden-product'}`}>
-                    <div className="thumb" aria-hidden="true">
-                      {p.image ? <img src={p.image} alt="" width="64" height="64" loading="lazy" decoding="async" /> : p.name_sq[0]}
-                    </div>
-                    <div className="product-info">
+                  <li key={p.id} className={p.is_active ? 'product-row' : 'product-row hidden-product'}>
+                    <span className="thumb" aria-hidden="true">
+                      {p.image ? <img src={p.image} alt="" width="56" height="56" loading="lazy" decoding="async" /> : p.name_sq[0]}
+                    </span>
+                    <span className="product-info">
                       <strong>{p.name_sq}</strong>
                       <small>
-                        {money(p.price, data.currency)} · {stockText(p)}
+                        <span className="money">{money(p.price, data.currency)}</span> · {stockText(p)}
                         {!p.is_active && ' · i fshehur'}
                       </small>
-                    </div>
-                    <div className="actions">
-                      <button type="button" className="btn small plain" onClick={() => { setEditing(p.id); setAdding(false); setSaved('') }}>
+                    </span>
+                    <span className="product-actions">
+                      <button
+                        type="button"
+                        className="btn small plain"
+                        onClick={() => {
+                          setEditing(p.id)
+                          setAdding(false)
+                          setSaved('')
+                        }}
+                      >
                         Ndrysho
                       </button>
                       <button type="button" className="link-btn" onClick={() => toggle(p)}>
                         {p.is_active ? 'Fshihe' : 'Shfaqe'}
                       </button>
-                    </div>
+                    </span>
                   </li>
                 ),
               )}
