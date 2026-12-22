@@ -2,14 +2,10 @@
 // The file lives in backend/data/ and is ignored by git.
 import { mkdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { DatabaseSync } from 'node:sqlite'
+import { DATA_DIR } from './paths.js'
 
-const here = dirname(fileURLToPath(import.meta.url))
-
-export const DB_PATH = process.env.DB_PATH
-  ? resolve(process.env.DB_PATH)
-  : resolve(here, '../data/tezga.db')
+export const DB_PATH = resolve(process.env.DB_PATH ?? resolve(DATA_DIR, 'tezga.db'))
 
 mkdirSync(dirname(DB_PATH), { recursive: true })
 

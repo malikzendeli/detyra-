@@ -3,6 +3,7 @@
 // missing) and does nothing in production. The logins are in README.md.
 import { auth } from './auth.js'
 import { db, transaction } from './db.js'
+import { muteMail } from './mail.js'
 import { placeOrder } from './orders.js'
 
 const PASSWORD = 'tezga-prova-1' // only for these test users on your own computer
@@ -115,21 +116,24 @@ async function seed() {
   }
 
   const id = {}
+  muteMail() // test users get no 'confirm your email' email
   for (const [key, user] of Object.entries(USERS)) id[key] = await ensureUser(user)
+  muteMail(false)
 
   transaction(() => {
     db.prepare('UPDATE users SET is_tezga_admin = 1 WHERE id = ?').run(id.admin)
+    db.prepare('UPDATE users SET email_verified = 1').run() // so the test owners can publish
 
     addShop(
       {
-        slug: 'butiku-era', name: 'Butiku Era', country: 'XK', currency: 'EUR', status: 'active',
+        slug: 'butiku-era', name: 'Butiku Era', country: 'XK', currency: 'EUR', status: 'active', phone: '+38344555111',
         other_cities_delivery_price: 300, free_delivery_threshold: 5000,
       },
       { members: [[id.owner, 'owner'], [id.staff, 'staff']], ...butikuEra },
     )
     addShop(
       {
-        slug: 'teknika-lumi', name: 'Teknika Lumi', country: 'MK', currency: 'MKD', status: 'active',
+        slug: 'teknika-lumi', name: 'Teknika Lumi', country: 'MK', currency: 'MKD', status: 'active', phone: '+38970555222',
         other_cities_delivery_price: 18000,
       },
       { members: [[id.owner2, 'owner']], ...teknikaLumi },

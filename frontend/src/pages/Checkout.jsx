@@ -5,7 +5,7 @@ import { post } from '../api.js'
 import { useAuth } from '../auth.jsx'
 import { money } from '../format.js'
 import { useCart, useLoad, useQuote } from '../hooks.js'
-import { Empty, ErrorBox, Field, Loading, Notice, OrderLines, Page, Totals } from '../ui.jsx'
+import { Empty, ErrorBox, Field, Notice, OrderLines, Page, Skeleton, Steps, Totals } from '../ui.jsx'
 
 const OTHER = '__other'
 
@@ -54,7 +54,7 @@ function CheckoutOf({ slug }) {
   if (!data) {
     return (
       <Page title="Porosit">
-        <Loading />
+        <Skeleton kind="order" />
       </Page>
     )
   }
@@ -115,6 +115,7 @@ function CheckoutOf({ slug }) {
 
   return (
     <Page title="Porosit">
+      <Steps at={2} />
       <p>
         <Link to={`/d/${slug}/shporta`}>← Te shporta</Link>
       </p>
@@ -165,7 +166,7 @@ function CheckoutOf({ slug }) {
                   <Totals of={quote} currency={currency} />
                 </>
               ) : (
-                <Loading text="Duke llogaritur…" />
+                <Skeleton kind="totals" />
               )}
               <button className="btn" disabled={busy || !quote}>
                 {busy ? 'Duke porositur…' : 'Porosit'}

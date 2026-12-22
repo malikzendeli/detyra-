@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { dateTime, money } from '../format.js'
 import { useLoad } from '../hooks.js'
-import { Empty, ErrorBox, Field, Loading, Page, Status } from '../ui.jsx'
+import { Empty, ErrorBox, Field, Page, Skeleton, Status } from '../ui.jsx'
 
 export default function MyOrders() {
   const { data, error, reload } = useLoad('/orders')
@@ -12,7 +12,7 @@ export default function MyOrders() {
       {error ? (
         <ErrorBox error={error} onRetry={reload} />
       ) : !data ? (
-        <Loading text="Duke hapur porositë…" />
+        <Skeleton />
       ) : data.orders.length === 0 ? (
         <Empty title="Ende s’ke porosi.">
           <p>Hape linkun që ta ka dërguar dyqani, ose shkruaje adresën e tij këtu poshtë.</p>

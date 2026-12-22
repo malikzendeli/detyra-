@@ -1,24 +1,85 @@
-// Step 7: the orders of the shop where this owner or staff member works. New ones first.
-import { Link } from 'react-router'
+// Flow 2, step 3: the orders of the shops where this owner or staff member works, filtered by status.
+// Also the way into each shop's products and settings, and the reminder to finish a draft shop.
+import { Link, useSearchParams } from 'react-router'
 import { useAuth } from '../auth.jsx'
 import { dateTime, money } from '../format.js'
 import { useLoad } from '../hooks.js'
-import { Empty, ErrorBox, Loading, Page, Status } from '../ui.jsx'
+import { Empty, ErrorBox, Notice, Page, Skeleton, Status } from '../ui.jsx'
+
+const FILTERS = [
+  [null, 'Të gjitha'],
+  ['new', 'Të reja'],
+  ['confirmed', 'Të konfirmuara'],
+  ['shipped', 'Të nisura'],
+  ['completed', 'Të përfunduara'],
+  ['cancelled', 'Të anuluara'],
+  ['returned', 'Të kthyera'],
+]
 
 export default function Panel() {
   const { user } = useAuth()
-  const { data, error, reload } = useLoad('/shop/orders')
-  const fresh = data?.orders.filter((o) => o.status === 'new').length ?? 0
+  const [params, setParams] = useSearchParams()
+  const status = params.get('statusi')
+  const { data, error, reload } = useLoad(`/shop/orders${status ? `?status=${encodeURIComponent(status)}` : ''}`)
+  const counts = data?.summary.counts
+  const fresh = counts?.new ?? 0
+  const drafts = user.shops.filter((s) => s.status === 'draft' && s.role === 'owner')
 
   return (
     <Page title={user.shops.map((s) => s.name).join(', ')}>
+      {drafts.map((s) => (
+        <Notice kind="info" key={s.slug}>
+          <strong>{s.name} ende s’është publikuar.</strong>{' '}
+          <Link to={`/paneli/${s.slug}/nisja`}>Vazhdo hapat →</Link>
+        </Notice>
+      ))}
+
+      <ul className="shop-cards">
+        {user.shops.map((s) => (
+          <li key={s.slug} className="card">
+            <strong>{s.name}</strong>
+            <small>{s.status === 'draft' ? 'pa publikuar' : `${s.slug}.tezga.shop`}</small>
+            <span className="actions">
+              <Link to={`/paneli/${s.slug}/produktet`}>Produktet</Link>
+              {s.role === 'owner' && <Link to={`/paneli/${s.slug}/nisja`}>{s.status === 'draft' ? 'Hapat' : 'Rregullimet'}</Link>}
+              {s.role === 'owner' && s.status !== 'draft' && <Link to={`/paneli/${s.slug}/ndaj`}>Ndaje</Link>}
+            </span>
+          </li>
+        ))}
+      </ul>
+
+      {data?.summary.sales_this_month.length > 0 && (
+        <p className="sales appear">
+          Shitje këtë muaj:{' '}
+          {data.summary.sales_this_month.map((s) => (
+            <strong key={s.currency}>
+              {money(s.total, s.currency)} <small>({s.orders} porosi)</small>
+            </strong>
+          ))}
+        </p>
+      )}
+
+      <div className="chips filters" role="group" aria-label="Statusi">
+        {FILTERS.map(([value, label]) => (
+          <button
+            key={label}
+            type="button"
+            aria-pressed={status === value}
+            onClick={() => setParams(value ? { statusi: value } : {}, { replace: true })}
+          >
+            {label}
+            {value && counts?.[value] > 0 && <span className="count"><span className="visually-hidden">(</span>{counts[value]}<span className="visually-hidden"> porosi)</span></span>}
+          </button>
+        ))}
+      </div>
+
       {error ? (
         <ErrorBox error={error} onRetry={reload} />
       ) : !data ? (
-        <Loading text="Duke hapur porositë…" />
+        <Skeleton kind="list" />
       ) : data.orders.length === 0 ? (
-        <Empty title="Ende s’ke porosi.">
-          <p>Ndaje linkun e dyqanit në Instagram dhe WhatsApp. Porositë dalin këtu.</p>
+        <Empty title={status ? 'S’ka porosi me këtë status.' : 'Ende s’ke porosi.'}>
+          {!status && <p>Ndaje linkun e dyqanit në Instagram dhe WhatsApp. Porositë dalin këtu.</p>}
         </Empty>
       ) : (
         <>
@@ -34,7 +95,7 @@ export default function Panel() {
           </div>
           <ul className="order-list">
             {data.orders.map((o) => (
-              <li key={o.id}>
+              <li key={o.id} className="appear">
                 <Link className="card" to={`/paneli/porosite/${o.id}`}>
                   <span>
                     <strong>{o.number}</strong> · {o.first_name} {o.last_name}, {o.city}

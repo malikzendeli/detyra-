@@ -7,8 +7,9 @@ const categoriesOfShop = db.prepare(
   'SELECT id, name_sq AS name FROM categories WHERE shop_id = ? ORDER BY sort_order, id',
 )
 const productsOfShop = db.prepare(
-  `SELECT id, category_id, name_sq AS name, description_sq AS description
-     FROM products WHERE shop_id = ? AND is_active = 1 ORDER BY id`,
+  `SELECT id, category_id, name_sq AS name, description_sq AS description,
+          (SELECT url FROM product_images i WHERE i.product_id = p.id ORDER BY sort_order, id LIMIT 1) AS image
+     FROM products p WHERE shop_id = ? AND is_active = 1 ORDER BY id`,
 )
 const variantsOfShop = db.prepare(
   `SELECT v.id, v.product_id, v.size, v.color, v.stock, COALESCE(v.price, p.price) AS price
@@ -19,7 +20,7 @@ const variantsOfShop = db.prepare(
 // Only what a customer may see. Never orders, phones, coupons, Telegram or billing dates.
 export function getShop(req, res) {
   const shop = findShop(req.params.slug)
-  const info = { slug: shop.slug, name: shop.name, currency: shop.currency, is_open: isOpen(shop) }
+  const info = { slug: shop.slug, name: shop.name, logo_url: shop.logo_url, currency: shop.currency, is_open: isOpen(shop) }
   if (!info.is_open) return res.json({ shop: info, categories: [], products: [], cities: [] })
 
   const variants = variantsOfShop.all(shop.id)

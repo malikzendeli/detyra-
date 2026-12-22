@@ -126,10 +126,10 @@ export default function App() {
               </p>
 
               <div className="cta-row">
-                <span className="cta" aria-disabled="true">
+                <Link className="cta" to={user && user.role !== 'customer' ? homeOf(user) : '/hap-dyqan'}>
                   Hap dyqanin
-                </span>
-                <span className="soon">Së shpejti · 14 ditë falas, pa kartelë</span>
+                </Link>
+                <span className="soon">14 ditë falas, pa kartelë</span>
               </div>
 
               <ul className="other-langs" aria-label="Slogani në gjuhët e tjera">

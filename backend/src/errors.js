@@ -27,6 +27,9 @@ export function errorHandler(err, req, res, next) {
   if (err.type === 'entity.parse.failed') {
     return res.status(400).json({ error: 'Kërkesa nuk është JSON i vlefshëm.', code: 'INVALID_JSON' })
   }
+  if (err.type === 'entity.too.large') {
+    return res.status(413).json({ error: 'Skedari është shumë i madh (deri në 2 MB).', code: 'TOO_LARGE' })
+  }
   if (err.status >= 400 && err.status < 500) {
     return res.status(err.status).json({ error: 'Kërkesë e gabuar.', code: 'BAD_REQUEST' })
   }

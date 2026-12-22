@@ -2,8 +2,10 @@
 // Not SQLite on purpose: /ai-test is not a shop feature and keeps nothing in the shop database.
 // Reads and writes are synchronous, so two requests can never interleave a read-modify-write.
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { pathToFileURL } from 'node:url'
+import { DATA_DIR as DATA_PATH } from './paths.js'
 
-const DATA_DIR = new URL('../data/', import.meta.url)
+const DATA_DIR = pathToFileURL(DATA_PATH + '/')
 
 export function readJson(name, fallback) {
   const file = new URL(`${name}.json`, DATA_DIR)

@@ -2,7 +2,7 @@
 import { Navigate, Outlet, useLocation } from 'react-router'
 import { useAuth } from './auth.jsx'
 import Forbidden from './pages/Forbidden.jsx'
-import { ErrorBox, Loading, Page } from './ui.jsx'
+import { ErrorBox, Page, PageSkeleton } from './ui.jsx'
 
 /** Only for these roles. Signed out: to the sign-in page and back. Wrong role: "not for you". */
 export default function Only({ roles }) {
@@ -16,11 +16,7 @@ export default function Only({ roles }) {
     )
   }
   if (user === undefined) {
-    return (
-      <Page>
-        <Loading />
-      </Page>
-    )
+    return <PageSkeleton />
   }
   if (!user) return <Navigate to={`/kycu?next=${encodeURIComponent(pathname + search)}`} replace />
   if (!roles.includes(user.role)) return <Forbidden />

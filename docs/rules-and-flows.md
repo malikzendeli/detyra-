@@ -11,7 +11,7 @@
 | **Shop Staff** | Invited by the owner (max 2 in v1) | Manage products and orders, change order status | Billing, settings, delete products in bulk, invite staff, delete the shop |
 | **Tezga Admin** | Me (the platform operator) | See all shops, suspend/unsuspend a shop, extend trials, help with setup (only when the owner asks) | Change a shop's prices or orders without the owner's request; read customer data for any other purpose |
 
-> **Changed on 7 Dec 2026: customers have accounts.** Before, a customer ordered without an account and tracked the order with number + phone. Now every API call needs a signed-in user, so a customer registers once and sees their orders in "My orders". What is built so far, step by step: [flow-1.md](flow-1.md) (flow 2 below + steps 1–2 of flow 3).
+> **Changed on 7 Dec 2026: customers have accounts.** Before, a customer ordered without an account and tracked the order with number + phone. Now every API call needs a signed-in user, so a customer registers once and sees their orders in "My orders". What is built so far, step by step: [flow-1.md](flow-1.md) (flow 2 below + steps 1–2 of flow 3), [flow-2.md](flow-2.md) (flow 3 below: the shop takes the order to the end, rules 4, 5 and 7, emails and Telegram) and [flow-3.md](flow-3.md) (flow 1 below: a seller opens a shop). Outside services and their keys: [integrations.md](integrations.md).
 
 ## Flow 1: Seller signs up and opens a shop
 
@@ -73,7 +73,8 @@
 - ❌ No marketplace / shared catalogue between shops.
 - ❌ No native mobile app. The admin panel is a mobile-friendly web page.
 - ❌ No fiscal receipts / tax integration (ATK, UJP). The seller stays responsible for this.
-- ❌ No AI features in the first release (AI product descriptions come after the first 10 shops).
+- ❌ No AI features in the first release, **except one**: AI product descriptions for sellers.
+  *Changed on 21 Dec 2026:* the AI product descriptions planned for after the first 10 shops are built now, in flow 3 ([flow-3.md](flow-3.md), step 5): Claude drafts the description in sq/mk/en from the seller's notes, the seller checks and approves it, and the shop works the same without it. Model, costs and what the seller sees when the AI is slow or down: [integrations.md](integrations.md). It follows every AI rule below. Still no other AI: nothing for customers, nothing that sets prices or stock, nothing that changes an order.
   *Exception (3 Dec 2026):* the internal page `/ai-test` tests Claude models (speed + cost) on sample product notes, so we can pick a model for that later feature. Only the Tezga admin can open it, signed in (the API answers 403 to every other role). It is not linked from any shop (the landing page shows an "AI test · API key" link only in development, never in the public build), shows nothing to sellers or customers, and stores nothing in the database. The API key can be typed into the page, works only from localhost, and is saved only in `backend/.env`. A monthly limit in US dollars (default 5 $, 0 = stopped) is checked before every call with its worst-case cost, so it is never crossed. The limit and the money spent each month are kept in `backend/data/ai-test.json` (git-ignored), not in the shop database.
   Also on `/ai-test`, and rules for the later AI feature:
   - **Limit per user:** at most 20 AI calls per hour and 100 per day per user (editable). "User" = the signed-in account.

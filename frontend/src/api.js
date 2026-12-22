@@ -36,3 +36,50 @@ export async function api(path, { method = 'GET', body } = {}) {
 }
 
 export const post = (path, body) => api(path, { method: 'POST', body })
+
+export const put = (path, body) => api(path, { method: 'PUT', body })
+export const patch = (path, body) => api(path, { method: 'PATCH', body })
+
+/** Sends a photo (a Blob that is already JPEG, PNG or WebP) as the raw request body. */
+export async function upload(path, blob) {
+  let res
+  try {
+    res = await fetch(`/api${path}`, { method: 'POST', headers: { 'Content-Type': blob.type }, body: blob })
+  } catch {
+    throw new ApiError(0, { error: 'S’ka lidhje me serverin. Kontrollo internetin dhe provo prapë.' })
+  }
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) throw new ApiError(res.status, data)
+  return data
+}
+
+/**
+ * POST that answers NDJSON (one JSON object per line), e.g. the AI description.
+ * onEvent gets every object as it arrives. A refusal before the first line throws an ApiError.
+ */
+export async function stream(path, body, onEvent, { signal } = {}) {
+  let res
+  try {
+    res = await fetch(`/api${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal,
+    })
+  } catch (err) {
+    if (err.name === 'AbortError') throw err
+    throw new ApiError(0, { error: 'S’ka lidhje me serverin. Kontrollo internetin dhe provo prapë.' })
+  }
+  if (!res.ok) throw new ApiError(res.status, await res.json().catch(() => ({})))
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader()
+  let rest = ''
+  for (;;) {
+    const { value, done } = await reader.read()
+    if (done) break
+    rest += value
+    const lines = rest.split('\n')
+    rest = lines.pop()
+    for (const line of lines) if (line.trim()) onEvent(JSON.parse(line))
+  }
+  if (rest.trim()) onEvent(JSON.parse(rest))
+}

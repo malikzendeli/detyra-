@@ -5,7 +5,7 @@ import { post } from '../api.js'
 import { useAuth } from '../auth.jsx'
 import { money } from '../format.js'
 import { useCart, useLoad, useQuote } from '../hooks.js'
-import { Empty, ErrorBox, Field, Loading, Notice, Page, Totals } from '../ui.jsx'
+import { Empty, ErrorBox, Field, Notice, Page, Skeleton, Steps, Totals } from '../ui.jsx'
 
 export default function Cart() {
   const { slug } = useParams()
@@ -31,7 +31,7 @@ function CartOf({ slug }) {
   if (!data) {
     return (
       <Page title="Shporta">
-        <Loading />
+        <Skeleton kind="order" />
       </Page>
     )
   }
@@ -80,6 +80,7 @@ function CartOf({ slug }) {
 
   return (
     <Page title="Shporta">
+      <Steps at={1} />
       <p>
         <Link to={`/d/${slug}`}>← Te {data.shop.name}</Link>
       </p>
@@ -97,6 +98,7 @@ function CartOf({ slug }) {
                     <strong>{name}</strong>
                     {details && <small>{details.filter(Boolean).join(' · ')}</small>}
                   </div>
+                  <span className="line-total">{variant && money(variant.price * quantity, currency)}</span>
                   <div className="stepper">
                     <button
                       type="button"
@@ -166,7 +168,7 @@ function CartOf({ slug }) {
               </Link>
             </>
           ) : (
-            <Loading text="Duke llogaritur…" />
+            <Skeleton kind="totals" />
           )}
           <Notice kind="info">Tani s’paguan asgjë. Paguan te dera, me para në dorë.</Notice>
         </section>

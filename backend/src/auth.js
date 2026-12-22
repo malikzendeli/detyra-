@@ -6,13 +6,19 @@ import { fromNodeHeaders } from 'better-auth/node'
 import { Router } from 'express'
 import { authSecret } from './auth-secret.js'
 import { db } from './db.js'
-import { ApiError, invalidFields } from './errors.js'
+import { verifyEmail } from './emails.js'
+import { ApiError, invalidFields, ruleBroken } from './errors.js'
+import { sendMail } from './mail.js'
+// The address people type in the browser. The front end sends /api calls to the same address.
+import { APP_URL } from './paths.js'
 
 const PRODUCTION = process.env.NODE_ENV === 'production'
-// The address people type in the browser. The front end sends /api calls to the same address.
-const APP_URL = process.env.APP_URL ?? 'http://localhost:5173'
 const PASSWORD_MIN = 8
 const PASSWORD_MAX = 128
+// Sign-in and sign-up tries per minute from one address. The tests raise it: they sign in dozens of times.
+const TRIES_PER_MINUTE = Number(process.env.AUTH_TRIES_PER_MINUTE) || 20
+// Where the link in the "confirm your email" email lands (a page of the front end).
+const VERIFIED_PAGE = '/email-konfirmuar'
 
 const dates = { createdAt: 'created_at', updatedAt: 'updated_at' }
 
@@ -30,14 +36,24 @@ export const auth = betterAuth({
     minPasswordLength: PASSWORD_MIN,
     maxPasswordLength: PASSWORD_MAX,
   },
+  // Flow 3, step 3: every new account gets a "confirm your email" email. Customers can order without
+  // it; a seller cannot publish a shop before it (seller.js → publishShop).
+  emailVerification: {
+    sendOnSignUp: true,
+    autoSignInAfterVerification: true,
+    expiresIn: 60 * 60,
+    sendVerificationEmail: async ({ user, url }) => {
+      await sendMail(verifyEmail({ name: user.name, email: user.email, url }))
+    },
+  },
   // Guessing passwords gets slow: at most 20 tries per minute from one address.
   rateLimit: {
     enabled: true,
     window: 60,
-    max: 100,
+    max: Math.max(100, TRIES_PER_MINUTE * 5),
     customRules: {
-      '/sign-in/email': { window: 60, max: 20 },
-      '/sign-up/email': { window: 60, max: 20 },
+      '/sign-in/email': { window: 60, max: TRIES_PER_MINUTE },
+      '/sign-up/email': { window: 60, max: TRIES_PER_MINUTE },
     },
   },
   user: { modelName: 'users', fields: { name: 'full_name', emailVerified: 'email_verified', ...dates } },
@@ -133,7 +149,22 @@ publicAuthRouter.post('/sign-up/email', async (req, res) => {
     fields.password = `Fjalëkalimi mund të ketë më së shumti ${PASSWORD_MAX} shenja.`
   }
   if (Object.keys(fields).length) throw invalidFields(fields)
-  await callLibrary(req, res, '/sign-up/email', { name, email, password })
+  await callLibrary(req, res, '/sign-up/email', { name, email, password, callbackURL: VERIFIED_PAGE })
+})
+
+// The link in the "confirm your email" email. Public: the signed token in the link is the proof.
+// It always lands on our own page, whatever callbackURL the link carries.
+publicAuthRouter.get('/verify-email', async (req, res) => {
+  const url = new URL('/api/auth/verify-email', APP_URL)
+  url.searchParams.set('token', typeof req.query.token === 'string' ? req.query.token : '')
+  url.searchParams.set('callbackURL', VERIFIED_PAGE)
+  const headers = fromNodeHeaders(req.headers)
+  headers.set('x-tezga-ip', req.ip ?? '127.0.0.1')
+  const answer = await auth.handler(new Request(url, { method: 'GET', headers, redirect: 'manual' }))
+  for (const cookie of answer.headers.getSetCookie()) res.append('Set-Cookie', cookie)
+  const location = answer.headers.get('location') ?? ''
+  const ok = answer.status >= 300 && answer.status < 400 && location.replace(APP_URL, '').startsWith(VERIFIED_PAGE)
+  res.redirect(ok ? location.replace(APP_URL, '') : `${VERIFIED_PAGE}?error=INVALID_TOKEN`)
 })
 
 publicAuthRouter.post('/sign-in/email', async (req, res) => {
@@ -150,9 +181,9 @@ publicAuthRouter.post('/sign-out', (req, res) => callLibrary(req, res, '/sign-ou
 
 // ---------- Closed by default ----------
 
-const userById = db.prepare('SELECT id, full_name, email, is_tezga_admin FROM users WHERE id = ?')
+const userById = db.prepare('SELECT id, full_name, email, email_verified, is_tezga_admin FROM users WHERE id = ?')
 const shopsOfUser = db.prepare(
-  `SELECT s.slug, s.name, m.role
+  `SELECT s.slug, s.name, s.status, m.role
      FROM shop_members m JOIN shops s ON s.id = m.shop_id
     WHERE m.user_id = ? ORDER BY s.name`,
 )
@@ -166,7 +197,21 @@ function loadUser(id) {
   if (row.is_tezga_admin) role = 'admin'
   else if (shops.some((s) => s.role === 'owner')) role = 'owner'
   else if (shops.length) role = 'staff'
-  return { id: row.id, name: row.full_name, email: row.email, role, shops }
+  return { id: row.id, name: row.full_name, email: row.email, email_verified: Boolean(row.email_verified), role, shops }
+}
+
+const lastVerificationSent = new Map() // user id -> time, so one click cannot send 100 emails
+
+/** POST /api/me/verify-email: the "confirm your email" email once more. */
+export async function resendVerification(req, res) {
+  if (req.user.email_verified) throw ruleBroken('ALREADY_VERIFIED', 'Email-i yt është konfirmuar tashmë.')
+  const last = lastVerificationSent.get(req.user.id) ?? 0
+  if (Date.now() - last < 60_000) {
+    throw new ApiError(429, 'TOO_SOON', 'Ta dërguam para pak. Shiko edhe te Spam, ose prit një minutë dhe provo prapë.')
+  }
+  lastVerificationSent.set(req.user.id, Date.now())
+  await auth.api.sendVerificationEmail({ body: { email: req.user.email, callbackURL: VERIFIED_PAGE } })
+  res.json({ ok: true, email: req.user.email })
 }
 
 /** 401 for everyone without a valid session. Every route after it in app.js has req.user. */

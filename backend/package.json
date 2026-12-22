@@ -11,12 +11,13 @@
     "dev": "node --env-file-if-exists=.env --watch src/server.js",
     "start": "node --env-file-if-exists=.env src/server.js",
     "migrate": "node --env-file-if-exists=.env src/migrate.js && node --env-file-if-exists=.env src/seed.js",
-    "test": "node --test test/flow-1.test.js"
+    "test": "node --test test/*.test.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
     "@better-auth/kysely-adapter": "^1.7.29",
     "better-auth": "^1.7.29",
-    "express": "^5.1.0"
+    "express": "^5.1.0",
+    "nodemailer": "^7.0.13"
   }
 }

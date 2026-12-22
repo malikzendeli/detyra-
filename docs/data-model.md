@@ -1,6 +1,6 @@
 # Tezga: Data model
 
-What Tezga stores, taken from [rules-and-flows.md](rules-and-flows.md). The tables are created by [`001_init.sql`](../backend/migrations/001_init.sql) and [`002_accounts.sql`](../backend/migrations/002_accounts.sql) (sign-in, and who placed an order), and each table has a model in [`backend/src/models/`](../backend/src/models/).
+What Tezga stores, taken from [rules-and-flows.md](rules-and-flows.md). The tables are created by [`001_init.sql`](../backend/migrations/001_init.sql) [`002_accounts.sql`](../backend/migrations/002_accounts.sql) (sign-in, and who placed an order) and [`003_flows_2_3.sql`](../backend/migrations/003_flows_2_3.sql) (the Telegram link code of a shop, and an index for the 72-hour check of flow 2), and each table has a model in [`backend/src/models/`](../backend/src/models/).
 
 ![Tezga data model](data-model.png)
 
@@ -20,8 +20,8 @@ Diagram source: [data-model.mmd](data-model.mmd) (Mermaid). The same model in DB
 | **User** (`users`) | Someone who logs in: customer, owner, staff or Tezga admin. Has no password column | → many Sessions, Accounts, ShopMembers, Orders, Payments recorded | Roles |
 | **Session** (`sessions`) | One signed-in browser. Written by the sign-in library | User → many | Roles |
 | **Account** (`accounts`) | How a user signs in: email + password **hash** (scrypt). Written by the sign-in library | User → many | Roles |
-| **Verification** (`verifications`) | One-time codes of the sign-in library. Not used yet | | |
-| **Shop** (`shops`) | One store at `slug.tezga.shop`, with status, trial and delivery settings | → many of almost everything | 8, 10, 11, 12, 14, 16 |
+| **Verification** (`verifications`) | One-time codes of the sign-in library. Not used: the email-confirmation link (flow 3) is a signed token with an expiry, not a row | | |
+| **Shop** (`shops`) | One store at `slug.tezga.shop`, with status, trial, delivery settings and the Telegram chat for alerts | → many of almost everything | 8, 10, 11, 12, 14, 16 |
 | **ShopMember** (`shop_members`) | Links a User to a Shop as `owner` (exactly one) or `staff` (max 2) | Shop ↔ User (many-to-many) | Roles |
 | **Category** (`categories`) | Product group in a shop | Shop → many Categories → many Products | |
 | **Product** (`products`) | Something the shop sells, base price | Shop, Category (optional) → Images, Variants | |
@@ -38,13 +38,16 @@ Diagram source: [data-model.mmd](data-model.mmd) (Mermaid). The same model in DB
 
 There is no role column. The back end works it out on every request: `is_tezga_admin` → **admin**; a row in `shop_members` → **owner** or **staff**; everyone else → **customer**.
 
-### Order statuses (flow 3)
+### Order statuses (built in [flow-2.md](flow-2.md))
 
 ```
 new ──► confirmed ──► shipped ──► completed
  │          │            │
- └──► cancelled ◄────────┘        shipped ──► returned (stock back, refused_count + 1)
+ │          │            └──► returned   (stock back, refused_count + 1)
+ └──────────┴──► cancelled               (stock and coupon use back)
 ```
+
+A shipped order cannot be cancelled: the courier has it, so it ends as `completed` or `returned`. (Changed on 21 Dec 2026: the first drawing had an arrow from `shipped` to `cancelled`.) The customer can cancel only while it is `new` (rule 4); the system cancels `new` orders after 72 hours (rule 5, `cancelled_by = 'system'`).
 
 ### What the database itself guarantees
 
@@ -56,7 +59,7 @@ new ──► confirmed ──► shipped ──► completed
 - Customer phone numbers start with `+383` or `+389` (rule 6).
 - One coupon code and one delivery price per city, per shop.
 
-The back end checks the rest. Now: max 3 open orders per phone, coupon dates and limits, closed shops ([flow-1.md](flow-1.md)). In later weekends: 72-hour auto-cancel, max 2 staff, 90-day deletion.
+The back end checks the rest. Now: max 3 open orders per phone, coupon dates and limits, closed shops ([flow-1.md](flow-1.md)); which status can follow which, the 24-hour reminder and the 72-hour auto-cancel ([flow-2.md](flow-2.md)); free shop address, reserved words, currency from the country, publishing only with a confirmed email and a product in stock ([flow-3.md](flow-3.md)). In later weekends: max 2 staff, 90-day deletion.
 
 `orders.customer_id` can be empty in the database only because SQLite cannot add a required link to an existing table. The back end always fills it, from the session.
 
@@ -130,6 +133,8 @@ Table shops {
   other_cities_delivery_price integer [not null]
   free_delivery_threshold integer
   telegram_chat_id text
+  telegram_link_code text [unique, note: 'one-time code in t.me/<bot>?start=<code>, flow 3']
+  telegram_link_expires_at datetime
   age_check_enabled boolean [not null]
   created_at datetime [not null]
 }

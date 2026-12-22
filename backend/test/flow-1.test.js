@@ -1,14 +1,9 @@
-// The two tests of flow 1 (docs/flow-1.md). Run with `npm test`.
+// The two tests of flow 1 (docs/flow-1.md). The tests of every endpoint are in api.test.js. Run with `npm test`.
 // They start the real API on a temporary database and talk to it over HTTP, like the browser does.
+import { TEST_DIR as dir } from './env.js' // first: temporary folder, memory mail, fake AI and Telegram
 import assert from 'node:assert/strict'
-import { mkdtempSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { rmSync } from 'node:fs'
 import { after, before, test } from 'node:test'
-
-const dir = mkdtempSync(join(tmpdir(), 'tezga-test-'))
-process.env.DB_PATH = join(dir, 'test.db')
-process.env.BETTER_AUTH_SECRET = 'only-for-tests-0123456789-0123456789'
 
 let server, base, db, endpoints
 
@@ -93,7 +88,7 @@ test('a signed-out request is refused on every endpoint', async () => {
     method.toUpperCase(),
     path.replace(':slug', 'butiku-era').replace(':id', '1'),
   ])
-  assert.ok(paths.length >= 9)
+  assert.ok(paths.length >= 28)
   paths.push(['GET', '/api/ai-test/status'], ['GET', '/api/auth/list-sessions'], ['GET', '/api/does-not-exist'])
 
   for (const [method, path] of paths) {

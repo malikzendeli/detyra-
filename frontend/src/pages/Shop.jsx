@@ -4,9 +4,9 @@ import { Link, useParams } from 'react-router'
 import { useAuth } from '../auth.jsx'
 import { money } from '../format.js'
 import { useCart, useLoad } from '../hooks.js'
-import { Empty, ErrorBox, Field, Loading, Notice, Page } from '../ui.jsx'
+import { Empty, ErrorBox, Field, Notice, Page, Skeleton } from '../ui.jsx'
 
-const COLOURS = ['img-a', 'img-b', 'img-c', 'img-d'] // until shops can upload photos
+const COLOURS = ['img-a', 'img-b', 'img-c', 'img-d'] // for products without a photo
 const label = (v) => [v.size, v.color].filter(Boolean).join(' · ') || 'Standard'
 
 export default function Shop() {
@@ -30,7 +30,7 @@ function ShopOf({ slug }) {
   if (!data) {
     return (
       <Page>
-        <Loading text="Duke hapur dyqanin…" />
+        <Skeleton kind="shop" />
       </Page>
     )
   }
@@ -48,6 +48,9 @@ function ShopOf({ slug }) {
 
   const inCart = (variantId) => cart.items.find((i) => i.variant_id === variantId)?.quantity ?? 0
   const count = cart.items.reduce((sum, i) => sum + i.quantity, 0)
+  // Only for the cart bar. The cart and the order ask the API for the real price.
+  const variants = new Map(products.flatMap((p) => p.variants.map((v) => [v.id, v])))
+  const subtotal = cart.items.reduce((sum, i) => sum + (variants.get(i.variant_id)?.price ?? 0) * i.quantity, 0)
   const shown = category === null ? products : products.filter((p) => p.category_id === category)
 
   function add(variantId, quantity) {
@@ -56,12 +59,17 @@ function ShopOf({ slug }) {
   }
 
   return (
-    <Page title={shop.name}>
-      <p className="lead">
-        Paguan kur të vjen porosia.
-        {shop.free_delivery_threshold !== null &&
-          ` Dërgesa falas nga ${money(shop.free_delivery_threshold, shop.currency)}.`}
-      </p>
+    <Page>
+      <div className="shop-head">
+        {shop.logo_url && <img className="shop-logo" src={shop.logo_url} alt="" width="64" height="64" />}
+        <h1>{shop.name}</h1>
+      </div>
+      <ul className="perks">
+        <li>Paguan kur të vjen porosia</li>
+        {shop.free_delivery_threshold !== null && (
+          <li>Dërgesa falas nga {money(shop.free_delivery_threshold, shop.currency)}</li>
+        )}
+      </ul>
 
       <div className="bar">
         <div className="chips" role="group" aria-label="Kategoritë">
@@ -74,7 +82,7 @@ function ShopOf({ slug }) {
             </button>
           ))}
         </div>
-        <Link className="btn small" to={`/d/${slug}/shporta`}>
+        <Link className="btn small cart-top" to={`/d/${slug}/shporta`}>
           Shporta ({count})
         </Link>
       </div>
@@ -83,11 +91,12 @@ function ShopOf({ slug }) {
         <Empty title="Këtu s’ka ende produkte." />
       ) : (
         <div className="goods">
-          {shown.map((p) => (
+          {shown.map((p, i) => (
             <Product
               key={p.id}
               product={p}
               colour={COLOURS[products.indexOf(p) % COLOURS.length]}
+              aboveFold={i < 2}
               currency={shop.currency}
               inCart={inCart}
               onAdd={add}
@@ -95,11 +104,20 @@ function ShopOf({ slug }) {
           ))}
         </div>
       )}
+
+      {count > 0 && (
+        <Link className="cart-bar" to={`/d/${slug}/shporta`}>
+          <span>
+            <strong>Shporta</strong> · {count} copë · {money(subtotal, shop.currency)}
+          </span>
+          <span aria-hidden="true">Shiko →</span>
+        </Link>
+      )}
     </Page>
   )
 }
 
-function Product({ product, colour, currency, inCart, onAdd }) {
+function Product({ product, colour, aboveFold, currency, inCart, onAdd }) {
   const first = product.variants.find((v) => v.stock > 0) ?? product.variants[0]
   const [variantId, setVariantId] = useState(first?.id)
   const [quantity, setQuantity] = useState('1')
@@ -129,12 +147,35 @@ function Product({ product, colour, currency, inCart, onAdd }) {
 
   return (
     <article className="card good">
-      <div className={`good-img ${colour}`} aria-hidden="true">
-        {product.name[0]}
+      <div className="good-head">
+        {product.image ? (
+          // The first two are above the fold on a phone; the rest load when the customer scrolls to them.
+          <img
+            className="good-img photo"
+            src={product.image}
+            alt=""
+            width="400"
+            height="300"
+            loading={aboveFold ? 'eager' : 'lazy'}
+            fetchPriority={aboveFold ? 'high' : undefined}
+            decoding="async"
+          />
+        ) : (
+          <div className={`good-img ${colour}`} aria-hidden="true">
+            {product.name[0]}
+          </div>
+        )}
+        <div>
+          <h2>{product.name}</h2>
+          {product.description && <p>{product.description}</p>}
+          {variant && (
+            <p className="price-row">
+              <span className="price">{money(variant.price, currency)}</span>
+              {!soldOut && <span className="stock">Në stok: {variant.stock}</span>}
+            </p>
+          )}
+        </div>
       </div>
-      <h2>{product.name}</h2>
-      {product.description && <p>{product.description}</p>}
-      {variant && <p className="price">{money(variant.price, currency)}</p>}
 
       {soldOut ? (
         <p className="sold-out">S’ka në stok</p>
@@ -168,8 +209,7 @@ function Product({ product, colour, currency, inCart, onAdd }) {
               onChange={(e) => setQuantity(e.target.value)}
             />
           </div>
-          <p className="stock">Në stok: {variant.stock}</p>
-          <button className="btn small">Shto në shportë</button>
+          <button className="btn small add">Shto në shportë</button>
           {message && <Notice kind={message.kind}>{message.text}</Notice>}
         </form>
       )}

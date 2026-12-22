@@ -1,17 +1,20 @@
 // Orders: the customer places and follows their own, the shop sees and confirms its own (flow 1, steps 5-8).
+// The later status changes (cancel, ship, complete, return) are in order-flow.js (flow 2).
 // Who may see an order is part of every query (customer_id / shop_members), never a check afterwards.
 import { db, transaction } from './db.js'
 import { invalidFields, notFound, ruleBroken } from './errors.js'
+import * as notify from './notify.js'
 import { findShop, formatMoney, outOfStock, priceOrder, readItems } from './pricing.js'
 import { readCoupon } from './shops.js'
 
 const MAX_OPEN_ORDERS = 3 // rule 6
 const RISKY_AFTER = 2 // rule 7
+export const STATUSES = ['new', 'confirmed', 'shipped', 'completed', 'cancelled', 'returned']
 
 // ---------- Placing an order ----------
 
 /** "+383 44 123-456" and "00383 44 123 456" -> "+38344123456", or null when it is not +383/+389 (rule 6). */
-function cleanPhone(value) {
+export function cleanPhone(value) {
   if (typeof value !== 'string') return null
   const phone = value.replace(/[\s\-/.()]/g, '').replace(/^00/, '+')
   return /^\+38[39][1-9]\d{7}$/.test(phone) ? phone : null
@@ -54,10 +57,10 @@ const lastNumber = db.prepare('SELECT MAX(CAST(SUBSTR(number, 4) AS INTEGER)) AS
 const countCoupon = db.prepare('UPDATE coupons SET used_count = used_count + 1 WHERE id = ?')
 const insertOrder = db.prepare(
   `INSERT INTO orders (shop_id, customer_id, customer_phone_id, coupon_id, number, status,
-                       first_name, last_name, phone, city, address, note,
+                       first_name, last_name, phone, email, city, address, note,
                        subtotal, delivery_price, discount, total)
    VALUES (:shop_id, :customer_id, :customer_phone_id, :coupon_id, :number, 'new',
-           :first_name, :last_name, :phone, :city, :address, :note,
+           :first_name, :last_name, :phone, (SELECT email FROM users WHERE id = :customer_id), :city, :address, :note,
            :subtotal, :delivery_price, :discount, :total)`,
 )
 const insertItem = db.prepare(
@@ -127,22 +130,35 @@ export function placeOrder(customerId, slug, body) {
 // ---------- Reading orders ----------
 
 const FIELDS = `o.id, o.number, o.status, o.first_name, o.last_name, o.phone, o.city, o.address, o.note,
-  o.subtotal, o.delivery_price, o.discount, o.total, o.created_at, o.confirmed_at,
-  s.name AS shop_name, s.slug AS shop_slug, s.currency`
+  o.subtotal, o.delivery_price, o.discount, o.total, o.courier_name, o.tracking_code,
+  o.cancel_reason, o.cancelled_by, o.created_at, o.confirmed_at, o.shipped_at, o.completed_at,
+  o.cancelled_at, o.returned_at, s.name AS shop_name, s.slug AS shop_slug, s.currency`
 const ITEM_COUNT = '(SELECT SUM(quantity) FROM order_items i WHERE i.order_id = o.id) AS item_count'
 const FROM = 'FROM orders o JOIN shops s ON s.id = o.shop_id'
-const IN_MY_SHOPS = 'shop_id IN (SELECT shop_id FROM shop_members WHERE user_id = ?)'
+export const IN_MY_SHOPS = 'shop_id IN (SELECT shop_id FROM shop_members WHERE user_id = ?)'
 
 const ordersOfCustomer = db.prepare(
   `SELECT o.id, o.number, o.status, o.total, o.created_at, s.name AS shop_name, s.slug AS shop_slug, s.currency, ${ITEM_COUNT}
      ${FROM} WHERE o.customer_id = ? ORDER BY o.id DESC LIMIT 200`,
 )
-const orderOfCustomer = db.prepare(`SELECT ${FIELDS} ${FROM} WHERE o.id = ? AND o.customer_id = ?`)
+// The shop's phone too: after confirming, the customer can only cancel by calling the shop (rule 4).
+const orderOfCustomer = db.prepare(`SELECT ${FIELDS}, s.phone AS shop_phone ${FROM} WHERE o.id = ? AND o.customer_id = ?`)
 
+// status = NULL means every status.
 const ordersOfMyShops = db.prepare(
   `SELECT o.id, o.number, o.status, o.first_name, o.last_name, o.city, o.total, o.created_at,
           s.name AS shop_name, s.currency, ${ITEM_COUNT}
-     ${FROM} WHERE o.${IN_MY_SHOPS} ORDER BY o.status = 'new' DESC, o.id DESC LIMIT 200`,
+     ${FROM} WHERE o.${IN_MY_SHOPS} AND (:status IS NULL OR o.status = :status)
+    ORDER BY o.status = 'new' DESC, o.id DESC LIMIT 200`,
+)
+const countsOfMyShops = db.prepare(
+  `SELECT status, COUNT(*) AS n FROM orders WHERE ${IN_MY_SHOPS} GROUP BY status`,
+)
+// "The sale counts in statistics" (flow 3 of rules-and-flows, step 4): completed this calendar month (UTC).
+const salesOfMyShops = db.prepare(
+  `SELECT s.currency, COUNT(*) AS orders, SUM(o.total) AS total
+     ${FROM} WHERE o.${IN_MY_SHOPS} AND o.status = 'completed' AND o.completed_at >= ?
+    GROUP BY s.currency ORDER BY s.currency`,
 )
 const orderOfMyShops = db.prepare(
   `SELECT ${FIELDS}, c.refused_count
@@ -159,18 +175,18 @@ const itemsOfOrder = db.prepare(
 
 const noOrder = () => notFound('Kjo porosi nuk u gjet.')
 
-function readId(value) {
+export function readId(value) {
   if (!/^[1-9]\d{0,14}$/.test(value)) throw noOrder()
   return Number(value)
 }
 
-function customerOrder(id, userId) {
+export function customerOrder(id, userId) {
   const order = orderOfCustomer.get(id, userId)
   if (!order) throw noOrder()
   return { ...order, items: itemsOfOrder.all(order.id) }
 }
 
-function shopOrder(id, userId) {
+export function shopOrder(id, userId) {
   const order = orderOfMyShops.get(id, userId)
   if (!order) throw noOrder()
   return { ...order, is_risky: order.refused_count >= RISKY_AFTER, items: itemsOfOrder.all(order.id) }
@@ -180,6 +196,7 @@ function shopOrder(id, userId) {
 
 export function createOrder(req, res) {
   const id = placeOrder(req.user.id, req.params.slug, req.body ?? {})
+  notify.orderPlaced(id) // after the order is saved; an email that fails never undoes it
   res.status(201).json({ order: customerOrder(id, req.user.id) })
 }
 
@@ -192,7 +209,17 @@ export function getMyOrder(req, res) {
 }
 
 export function listShopOrders(req, res) {
-  res.json({ orders: ordersOfMyShops.all(req.user.id) })
+  const status = req.query.status ?? null
+  if (status !== null && !STATUSES.includes(status)) {
+    throw invalidFields({ status: `Statusi duhet të jetë një nga: ${STATUSES.join(', ')}.` })
+  }
+  const monthStart = new Date().toISOString().slice(0, 7) + '-01T00:00:00Z'
+  const counts = Object.fromEntries(STATUSES.map((s) => [s, 0]))
+  for (const row of countsOfMyShops.all(req.user.id)) counts[row.status] = row.n
+  res.json({
+    orders: ordersOfMyShops.all({ status }, req.user.id),
+    summary: { counts, sales_this_month: salesOfMyShops.all(req.user.id, monthStart) },
+  })
 }
 
 export function getShopOrder(req, res) {
@@ -206,5 +233,6 @@ export function confirmOrder(req, res) {
   if (changes !== 1) {
     throw ruleBroken('NOT_NEW', `Porosia ${order.number} nuk është më e re, prandaj s’mund të konfirmohet.`)
   }
+  notify.statusChanged(id)
   res.json({ order })
 }

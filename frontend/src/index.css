@@ -179,12 +179,32 @@ h2 {
   display: inline-block;
   background: var(--terracotta);
   color: #fff;
-  font-weight: 600;
-  font-size: 20px;
+  font: 700 20px/1.2 var(--font-heading); /* bold large label: white on terracotta passes (brand book) */
   padding: 15px 30px;
   border-radius: 14px;
   box-shadow: 0 10px 24px -10px var(--terracotta);
-  cursor: default;
+  text-decoration: none;
+  transition: transform 0.15s ease-out, box-shadow 0.15s ease-out;
+}
+
+.cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px -12px var(--terracotta);
+}
+
+.cta:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cta {
+    transition: none;
+  }
+
+  .cta:hover {
+    transform: none;
+  }
 }
 
 .soon {

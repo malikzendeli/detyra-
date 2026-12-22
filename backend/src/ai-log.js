@@ -5,9 +5,10 @@
 // We log who, which feature, model, tokens, cost, time and outcome. We do NOT log the seller's
 // notes or the answer: only their length. The log is for cost and quality, not for reading content.
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { DATA_DIR } from './paths.js'
 
-const DATA_DIR = new URL('../data/', import.meta.url)
-const FILE = new URL('ai-calls.ndjson', DATA_DIR)
+const FILE = resolve(DATA_DIR, 'ai-calls.ndjson')
 
 // outcome: ok | cache | error | stopped | blocked_budget | blocked_rate
 export function logCall(entry) {

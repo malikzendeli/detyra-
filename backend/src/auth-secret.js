@@ -3,8 +3,7 @@
 // backend/.env (git-ignored). In production it has to be set by hand.
 import { randomBytes } from 'node:crypto'
 import { appendFileSync, existsSync, readFileSync } from 'node:fs'
-
-const ENV_PATH = new URL('../.env', import.meta.url)
+import { ENV_FILE as ENV_PATH } from './paths.js'
 
 export function authSecret() {
   if (process.env.BETTER_AUTH_SECRET) return process.env.BETTER_AUTH_SECRET

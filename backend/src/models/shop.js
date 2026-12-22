@@ -19,8 +19,10 @@ export const Shop = {
     paused_at: 'datetime? (deleted 90 days after this)',
     other_cities_delivery_price: 'money (rule 8)',
     free_delivery_threshold: 'money? (rule 8)',
-    telegram_chat_id: 'text?',
+    telegram_chat_id: 'text? (where new-order alerts go)',
     age_check_enabled: 'boolean (rule 16)',
+    telegram_link_code: 'text? (one-time code in t.me/<bot>?start=<code>, unique)',
+    telegram_link_expires_at: 'datetime?',
     created_at: 'datetime',
   },
   hasMany: {
